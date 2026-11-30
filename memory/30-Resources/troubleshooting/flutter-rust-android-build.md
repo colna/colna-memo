@@ -62,3 +62,21 @@ addTearDown(tester.view.reset);
 
 - AIGC Studio cookie 是 7 天 JWT；过期返回 `401 {"error":"未登录"}`，需重取 `aigc_session` 写入 `~/.aigc_studio_creds`。
 - 旧 image2 网关（`api.muskapi.cc`）本地区域返回 `403 GROUP_NOT_ALLOWED`，不要反复重试。
+
+## 6. 新增 assets 后 APK 里没有
+
+**现象**：`pubspec.yaml` 已写 `assets: - assets/characters/`，但 `unzip -l app-debug.apk | grep characters` 为空，APK 大小几乎没变；`AssetManifest.bin` 只有 cupertino 图标。
+
+**根因**：第一次 build 时该目录还是空的，增量 build 复用了旧的 asset manifest 缓存。
+
+**修法**：
+
+```bash
+cd app
+flutter clean
+flutter pub get
+flutter build apk --debug --dart-define=AGENT_BASE_URL=http://127.0.0.1:8080
+unzip -l build/app/outputs/flutter-apk/app-debug.apk | grep assets/characters
+```
+
+之后 6 张 PNG 正常出现在 `assets/flutter_assets/assets/characters/`。
