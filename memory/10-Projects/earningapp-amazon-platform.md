@@ -7,9 +7,10 @@ tags: earningapp, amazon, ads-api, sp-api, partnerboost, moras, 结论
 # EarningAPP · Amazon 平台角色与 API 申请结论
 
 - 日期：2026-12-01（Asia/Shanghai）
-- 主体：AI Fantasy, Inc.（Delaware，US）
+- 主体：2creator.ai Inc.（fka: SitIn AI Inc，Delaware，US）
 - 产品：EarningAPP（Instagram 达人 + Amazon 品牌，AI 内容 + CPS）
 - 当前状态：Developer 已验证；LWA `EarningAPP` 已建；Ads API 已提交；SPP / SP-API 未开始；Meta / Instagram 未开始。
+- 主体变更：目标主体为 2creator.ai Inc.（fka: SitIn AI Inc）；当前 Developer / LWA / Ads API 仍登记为 AI Fantasy, Inc.，需先处理主体更新或撤回，不要重复提交。
 
 ## 1. 核心结论
 
@@ -40,13 +41,13 @@ Brand Registry、Vine、Amazon Live、Renewed、Handmade、Custom、KDP、Appsto
 
 | 项目 | 状态 | 备注 |
 |---|---|---|
-| Developer 账号 | ✅ 已验证 | Business；legal name Zhou Zhewu；business AI Fantasy, Inc. |
-| LWA Security Profile | ✅ `EarningAPP` | Web Settings：Origin `https://earning.app`；Return `https://app.earnx7.com`（建议改专用回调路径） |
-| Ads API | ✅ 已提交 | AI Fantasy, Inc. / earning.app / US / EarningAPP / Developer or solution provider / Advertising scope；72 小时内邮件 |
+| Developer 账号 | ✅ 已验证 | Business；legal name Zhou Zhewu；当前 business 为 AI Fantasy, Inc.，目标改为 2creator.ai Inc. |
+| LWA Security Profile | ✅ `EarningAPP` | 当前挂在 AI Fantasy, Inc. 的 Developer 账号下；主体变更需新建/迁移 LWA |
+| Ads API | ⚠️ 已提交，主体待改 | 申请时填的是 AI Fantasy, Inc.；目标主体 2creator.ai Inc.，需 support 更新/撤回，不要重复提交 |
 | SPP | ❌ 未注册 | 入口 `solutionproviderportal.amazon.com/account/guidance` |
 | SP-API | ❌ 未建应用 | 需 SPP + 卖家授权 |
 | Meta / Instagram | ❌ 未开始 | App Review 2–6 周，最长的一条 |
-| 店铺 | ❌ 未开 | 建议 AI Fantasy, Inc. 美国站 Professional |
+| 店铺 | ❌ 未开 | 建议 2creator.ai Inc. 美国站 Professional |
 | Brand Registry | ❌ 未做 | 需商标；Attribution 硬前提 |
 | Creators API | ❌ 未做 | 需 Associates 3 笔合格销售 |
 
@@ -54,7 +55,7 @@ Brand Registry、Vine、Amazon Live、Renewed、Handmade、Custom、KDP、Appsto
 
 ### 4.1 统一主体
 
-用 **AI Fantasy, Inc.** 同时做 Developer、Seller、Advertiser、Brand Registry，材料最一致，后面授权最顺。除非要隔离店铺风险，否则不另设 LLC。
+用 **2creator.ai Inc.（fka: SitIn AI Inc）** 同时做 Developer、Seller、Advertiser、Brand Registry，材料最一致，后面授权最顺。除非要隔离店铺风险，否则不另设 LLC。
 
 ### 4.2 Ads API 为什么是 P0
 
@@ -89,7 +90,7 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 
 ### 4.6 店铺作为第一个广告主
 
-先开 AI Fantasy, Inc. 美国站 Professional 卖家账户，上 1 个测试 ASIN，开 Ads 账户，作为 Ads API 的第一个 advertiser，解决「没有广告主」的冷启动。
+先开 2creator.ai Inc. 美国站 Professional 卖家账户，上 1 个测试 ASIN，开 Ads 账户，作为 Ads API 的第一个 advertiser，解决「没有广告主」的冷启动。
 
 ## 5. 关键限制
 
@@ -106,7 +107,7 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 
 ## 6. 下一步
 
-1. 用 AI Fantasy, Inc. 开美国站 Professional 卖家账户，上 1 个测试 ASIN。
+1. 用 2creator.ai Inc. 开美国站 Professional 卖家账户，上 1 个测试 ASIN。
 2. 用这个卖家账户开 Amazon Ads，作为第一个 advertiser。
 3. 办商标 + Brand Registry（Attribution 前提）。
 4. SPP 注册 → SP-API 私有应用（自授权）→ 订单/财务/报表。
@@ -125,7 +126,10 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 ## 8. 待确认
 
 - LWA Return URL 是否改为专用回调路径。
-- AI Fantasy, Inc. 是否已有美国站卖家账户；如有，不要重复开。
+- AI Fantasy, Inc. 与 2creator.ai Inc.（fka: SitIn AI Inc）是什么关系：同一实控人/改名，还是不同法人？
+- 如果不同法人：Developer 账号 + LWA `EarningAPP` 是否要新建/迁移？
+- 已提交的 Ads API 申请是否要撤回/更新主体？先处理旧申请，不要重复提交。
+- 2creator.ai Inc. 是否已有美国站卖家账户；如有，不要重复开。
 - 商标状态与持有人。
 - Meta App 是否已创建。
 - 渠道范围：当前只确认 Instagram，TikTok 是否同期做。
