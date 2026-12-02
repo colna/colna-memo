@@ -9,7 +9,7 @@ tags: earningapp, amazon, ads-api, sp-api, partnerboost, moras, 结论
 - 日期：2026-12-01（Asia/Shanghai）
 - 主体：2creator.ai Inc.（fka: SitIn AI Inc，Delaware，US）
 - 产品：EarningAPP（Instagram 达人 + Amazon 品牌，AI 内容 + CPS）
-- 当前状态：Developer 已验证；LWA `EarningAPP` 已建；Ads API 已提交；SPP / SP-API 未开始；Meta / Instagram 未开始。
+- 当前状态：旧 Developer / LWA / Ads API 均属 AI Fantasy，已停用或待撤回；2creator 的 Developer / LWA / SPP / Ads API 尚未开始；Meta / Instagram 未开始。
 - 主体变更：AI Fantasy, Inc. 不再使用；旧 Ads API 申请需撤回，Developer / LWA 停用；SP-API / Ads API 全部用 2creator.ai Inc.（fka: SitIn AI Inc）重新注册，不复用旧凭证。
 
 ## 1. 核心结论
