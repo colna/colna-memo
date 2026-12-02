@@ -120,6 +120,7 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 
 ## 7. 相关文档
 
+- [路线 B：平台聚合素人方案](earningapp-route-b-platform.md)
 - [亚马逊官方合同角色（13 个）](https://presence.feishu.cn/wiki/CgPAwU32YiHj7bkdNd5cVbyHnZf)
 - [Amazon SPP 与 SP-API 申请材料清单](https://presence.feishu.cn/wiki/WKrgwtBjKi6dySkHinLcm1vbnWe)
 - [Amazon Ads API 申请流程与材料清单](https://presence.feishu.cn/wiki/O7FbwXfiuijYBOkS2dncqEWPnFg)
