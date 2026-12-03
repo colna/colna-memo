@@ -9,6 +9,7 @@ tags: earningapp, amazon, ads-api, sp-api, partnerboost, moras, 结论
 - 日期：2026-12-03（最后更新，Asia/Shanghai）
 - 主体：2creator.ai Inc.（fka: SitIn AI Inc，Delaware，US）
 - 主体档案：Delaware File 10706012；2026-07-21 成立；2026-10-14 由 SitIn AI Inc 更名；EIN 42-4014308；注册地址 8 The Green, Suite B, Dover, DE 19901；Northwest 为注册代理；法人/账号持有人 Xiaojun Wang（王晓君）；唯一股东 Presence Inc.。证件与注册文件在 `/Users/colna/WORK/2creator-ai-inc/`，memo 不记证件号。
+- 店铺主体（2026-12-03 定）：矩陣智能有限公司 / MATRIXONE INTELLIGENCE LIMITED（HK CR 80316083，2026-04-30 成立）；BR 80316083-000-04-26-4，有效期至 2027-04-29；注册地址 1/F, 7/F, 8/F, Centre Parc, 11 Sheung Yuet Road, Kowloon Bay, Kowloon, Hong Kong（Regus 服务中心，可出地址证明）。店铺开美国站；API 主体仍是 2creator.ai Inc.，Ads API 由店铺 Ads 账户作为 advertiser 授权给 2creator 的 developer。
 - 产品：EarningAPP（Instagram 达人 + Amazon 品牌，AI 内容 + CPS）
 - 当前状态：旧 Developer / LWA / Ads API 均属 AI Fantasy，已停用或待撤回；2creator 的 Developer 账号与 LWA `EarningAPP` 已建；Ads Partner Network 公司注册 2026-12-03 已通过（用新站 `https://creator.earnx7.com/` 重提）；**Ads API access 尚未申请**，需在 Partner Network Console → API Applications → Request API Access 单独提交；SPP / SP-API 未开始；Meta / Instagram 未开始。
 - 主体变更：AI Fantasy 不再使用；旧 Ads API 先撤回，再用 2creator 重新注册，不复用旧凭证。
@@ -121,9 +122,9 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 
 0. 撤回 AI Fantasy 的旧 Ads API 申请；停用旧 Developer / LWA。
 1. 办 IRS 8822-B 或 Certificate of Amendment，把 CP575A 的 SITIN AI INC 更新为 2creator.ai Inc.；补公司银行对账单 + Xiaojun Wang 个人地址证明。
-2. 确认店铺主体（2creator.ai Inc. vs 香港公司），把开店文档与 API 主体对齐。
+2. 店铺主体已定：用香港公司矩陣智能开美国站；把店铺/广告/API 的映射写清——Seller 与 Advertiser = 矩陣智能，Developer 与 Ads Partner = 2creator.ai Inc.。
 3. 用 2creator.ai Inc. 新开 Amazon 账号 + Developer 账号 + 新 LWA（新 Client ID/Secret）。
-4. 用 2creator.ai Inc. 开美国站 Professional 卖家账户，上 1 个测试 ASIN。
+4. 用矩陣智能（HK）开美国站 Professional 卖家账户，上 1 个测试 ASIN。
 5. 用这个卖家账户开 Amazon Ads，作为第一个 advertiser。
 6. 办商标 + Brand Registry（Attribution 前提）。
 7. SPP 注册（2creator）→ SP-API 私有应用（自授权）→ 订单/财务/报表。
@@ -144,7 +145,7 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 
 ## 8. 待确认
 
-- 店铺主体：2creator.ai Inc. 还是香港公司？开店文档已按香港公司改写，API 主体是 2creator；若两者不一致，需明确店铺/广告/API 的主体映射。
+- 店铺主体已定香港公司矩陣智能；待确认其董事/受益人（按 NNC1/NAR1）与账号持有人 Xiaojun Wang 的关系，以及是否有同名香港收款账户。
 - 旧 Ads API 申请是否已撤回/取消？撤回前不要提交新申请。
 - 2creator 的 CP575A 名称仍是 SITIN AI INC；IRS 8822-B 或 Certificate of Amendment 是否已办？
 - 公司银行对账单、个人地址证明（Xiaojun Wang）是否已补？
