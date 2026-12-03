@@ -1,16 +1,18 @@
 ---
 title: EarningAPP · Amazon 平台角色与 API 申请结论
-date: 2026-12-01
+date: 2026-12-03
 tags: earningapp, amazon, ads-api, sp-api, partnerboost, moras, 结论
 ---
 
 # EarningAPP · Amazon 平台角色与 API 申请结论
 
-- 日期：2026-12-01（Asia/Shanghai）
+- 日期：2026-12-03（最后更新，Asia/Shanghai）
 - 主体：2creator.ai Inc.（fka: SitIn AI Inc，Delaware，US）
+- 主体档案：Delaware File 10706012；2026-07-21 成立；2026-10-14 由 SitIn AI Inc 更名；EIN 42-4014308；注册地址 8 The Green, Suite B, Dover, DE 19901；Northwest 为注册代理；法人/账号持有人 Xiaojun Wang（王晓君）；唯一股东 Presence Inc.。证件与注册文件在 `/Users/colna/WORK/2creator-ai-inc/`，memo 不记证件号。
 - 产品：EarningAPP（Instagram 达人 + Amazon 品牌，AI 内容 + CPS）
-- 当前状态：旧 Developer / LWA / Ads API 均属 AI Fantasy，已停用或待撤回；2creator 的 Developer / LWA / SPP / Ads API 尚未开始；Meta / Instagram 未开始。
-- 主体变更：AI Fantasy, Inc. 不再使用；旧 Ads API 申请需撤回，Developer / LWA 停用；SP-API / Ads API 全部用 2creator.ai Inc.（fka: SitIn AI Inc）重新注册，不复用旧凭证。
+- 当前状态：旧 Developer / LWA / Ads API 均属 AI Fantasy，已停用或待撤回；2creator 的申请文档已按实际值备好，但 Developer / LWA / SPP / Ads API 尚未提交；Meta / Instagram 未开始。
+- 主体变更：AI Fantasy 不再使用；旧 Ads API 先撤回，再用 2creator 重新注册，不复用旧凭证。
+- 申请文档：飞书《Amazon 三个 API 申请》已填实际值；缺公司银行对账单、个人地址证明；CP575A 公司名仍为 SITIN AI INC，需 IRS 8822-B 或 Certificate of Amendment。
 
 ## 1. 核心结论
 
@@ -55,7 +57,7 @@ Brand Registry、Vine、Amazon Live、Renewed、Handmade、Custom、KDP、Appsto
 
 ### 4.1 统一主体
 
-用 **2creator.ai Inc.（fka: SitIn AI Inc）** 同时做 Developer、Seller、Advertiser、Brand Registry，材料最一致，后面授权最顺。除非要隔离店铺风险，否则不另设 LLC。
+用 **2creator.ai Inc.（fka: SitIn AI Inc）** 同时做 Developer、Seller、Advertiser、Brand Registry，材料最一致，后面授权最顺。账号持有人用 **Xiaojun Wang（王晓君）**，Zhou Zhewu 已作废。除非要隔离店铺风险，否则不另设 LLC。
 
 ### 4.2 Ads API 为什么是 P0
 
@@ -92,6 +94,16 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 
 先开 2creator.ai Inc. 美国站 Professional 卖家账户，上 1 个测试 ASIN，开 Ads 账户，作为 Ads API 的第一个 advertiser，解决「没有广告主」的冷启动。
 
+### 4.7 Creators API 注册路径
+
+1. 用 2creator.ai Inc. 注册美国 Associates；
+2. 180 天内 3 笔合格销售，账号被正式接受；
+3. 主账号 owner 登录 Associates → Tools → Creators API → Create Application；
+4. 拿 Credential ID / Secret / Version，Secret 只存后端；
+5. 按 Locale Reference 选美国 endpoint，调 SearchItems / GetItems / GetVariations / GetBrowseNodes。
+
+注意：Creators API 只给商品数据，不给订单/佣金/归因；没有 Associates 账号调不通。
+
 ## 5. 关键限制
 
 | 限制 | 影响 |
@@ -108,19 +120,22 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 ## 6. 下一步
 
 0. 撤回 AI Fantasy 的旧 Ads API 申请；停用旧 Developer / LWA。
-1. 用 2creator.ai Inc. 新开 Amazon 账号 + Developer 账号 + 新 LWA（新 Client ID/Secret）。
-2. 用 2creator.ai Inc. 开美国站 Professional 卖家账户，上 1 个测试 ASIN。
-3. 用这个卖家账户开 Amazon Ads，作为第一个 advertiser。
-4. 办商标 + Brand Registry（Attribution 前提）。
-5. SPP 注册（2creator）→ SP-API 私有应用（自授权）→ 订单/财务/报表。
-6. 用 2creator + 新 LWA 重新提交 Ads API。
-7. Meta App + Instagram 权限 + App Review（并行，最长）。
-8. 找 1 个品牌 / 1 个 ASIN / 10 个达人 / 14 天 pilot。
-9. 把 LWA Return URL 改成专用回调路径，例如 `https://app.earnx7.com/oauth/amazon/callback`。
+1. 办 IRS 8822-B 或 Certificate of Amendment，把 CP575A 的 SITIN AI INC 更新为 2creator.ai Inc.；补公司银行对账单 + Xiaojun Wang 个人地址证明。
+2. 确认店铺主体（2creator.ai Inc. vs 香港公司），把开店文档与 API 主体对齐。
+3. 用 2creator.ai Inc. 新开 Amazon 账号 + Developer 账号 + 新 LWA（新 Client ID/Secret）。
+4. 用 2creator.ai Inc. 开美国站 Professional 卖家账户，上 1 个测试 ASIN。
+5. 用这个卖家账户开 Amazon Ads，作为第一个 advertiser。
+6. 办商标 + Brand Registry（Attribution 前提）。
+7. SPP 注册（2creator）→ SP-API 私有应用（自授权）→ 订单/财务/报表。
+8. 用 2creator + 新 LWA 重新提交 Ads API。
+9. Meta App + Instagram 权限 + App Review（并行，最长）。
+10. 找 1 个品牌 / 1 个 ASIN / 10 个达人 / 14 天 pilot。
+11. 把 LWA Return URL 改成专用回调路径，例如 `https://app.earnx7.com/oauth/amazon/callback`。
 
 ## 7. 相关文档
 
 - [路线 B：平台聚合素人方案](earningapp-route-b-platform.md)
+- [Amazon 三个 API 申请：主体信息、个人信息与 App 说明](https://presence.feishu.cn/wiki/B5TxwivAQit8Hlk9eSvcmHx7nGg)
 - [亚马逊官方合同角色（13 个）](https://presence.feishu.cn/wiki/CgPAwU32YiHj7bkdNd5cVbyHnZf)
 - [Amazon SPP 与 SP-API 申请材料清单](https://presence.feishu.cn/wiki/WKrgwtBjKi6dySkHinLcm1vbnWe)
 - [Amazon Ads API 申请流程与材料清单](https://presence.feishu.cn/wiki/O7FbwXfiuijYBOkS2dncqEWPnFg)
@@ -128,8 +143,11 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 
 ## 8. 待确认
 
-- 店铺主体是否改为香港公司？2026-12-02 开店文档已按香港公司改写，与 4.1「统一主体 2creator.ai Inc.」冲突；若确定，需同步第 3 节店铺状态、4.6 和下一步第 2 步。
+- 店铺主体：2creator.ai Inc. 还是香港公司？开店文档已按香港公司改写，API 主体是 2creator；若两者不一致，需明确店铺/广告/API 的主体映射。
 - 旧 Ads API 申请是否已撤回/取消？撤回前不要提交新申请。
+- 2creator 的 CP575A 名称仍是 SITIN AI INC；IRS 8822-B 或 Certificate of Amendment 是否已办？
+- 公司银行对账单、个人地址证明（Xiaojun Wang）是否已补？
+- 账号持有人已改为 Xiaojun Wang，Zhou Zhewu 作废；确认所有申请表一致。
 - 2creator.ai Inc. 的 EIN、银行账户、W-9、网站、隐私政策是否齐备？
 - 2creator.ai Inc. 是否已有美国站卖家账户；如有，不要重复开。
 - 新 LWA 的 Return URL 是否改为专用回调路径。
