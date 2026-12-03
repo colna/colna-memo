@@ -67,3 +67,16 @@ tags: earningapp, 东南亚, 出海, 主体, 资质, 合规, 调研
 - 目标是「SEA 达人带 Amazon 美国站」还是「SEA 本地 Shopee/TikTok Shop 品牌」。
 - 是否已有 SEA 品牌客户/达人供给。
 - 是否接受新加坡 Pte Ltd 的维持成本（注册 + 挂名董事 + 记账 + 审计豁免）。
+
+## 8. 澄清：中国工厂/卖家 → 东南亚（2026-12-03）
+
+用户澄清：服务中国工厂/卖家，把他们的产品卖到东南亚，沿用「达人内容 + CPS」模型。关键变化：
+
+- 东南亚除新加坡外没有 Amazon 本地站，Amazon Attribution 用不上；成交平台变成 Shopee / Lazada / TikTok Shop，归因换成平台 affiliate 体系。
+- 先定角色：**服务商**（不碰货权/资金池，推荐）vs **经销**（买断/代销，承担库存/合规/退货）vs **平台**（卖家上架 + 结算）。三者资质差一个量级。
+- 服务商主体：2creator.ai Inc.（全球合同）+ 新加坡 Pte Ltd（SEA 区域总部、平台 partner、本地银行）+ 香港/内地主体（中国合同/发票/团队）+ 各国本地 partner（先合作，后 SPV）。
+- 2creator 侧资质：营销/广告经营范围、TikTok TAP/TSP、Shopee Affiliate/AMS、Lazada Affiliate/Partner、PDPA/PDP Law/DPA/Decree 13、KYC/AML、达人合同、广告披露、持牌 payout。
+- 中国卖家侧资质：营业执照/进出口权/海关备案/出口退税；产品认证（SNI/SIRIM/TISI/BPOM/NPRA/FDA/HSA/PS/ICC）；本地语言标签；商标；跨境店或本地店；进口商/IOR；VAT/GST/SST；售后。
+- 归因：TikTok Shop Affiliate、Shopee Affiliate/AMS、Lazada Affiliate；专属链接/优惠码 + 平台报表；last-click/cookie；holdback 10–15%；不承诺订单级归因。
+- 落地：0–30 天 1 国 + 1 品类 + 3–5 卖家 + 手动达人；30–90 天设新加坡公司 + 申请平台 partner + 接 payout；90 天后复制/本地 SPV。
+- 待确认：服务商 vs 经销；先做哪些国家；品类（美妆/食品/3C/家居等，决定认证）。
