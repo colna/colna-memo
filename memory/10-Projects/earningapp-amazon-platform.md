@@ -10,7 +10,7 @@ tags: earningapp, amazon, ads-api, sp-api, partnerboost, moras, 结论
 - 主体：2creator.ai Inc.（fka: SitIn AI Inc，Delaware，US）
 - 主体档案：Delaware File 10706012；2026-07-21 成立；2026-10-14 由 SitIn AI Inc 更名；EIN 42-4014308；注册地址 8 The Green, Suite B, Dover, DE 19901；Northwest 为注册代理；法人/账号持有人 Xiaojun Wang（王晓君）；唯一股东 Presence Inc.。证件与注册文件在 `/Users/colna/WORK/2creator-ai-inc/`，memo 不记证件号。
 - 产品：EarningAPP（Instagram 达人 + Amazon 品牌，AI 内容 + CPS）
-- 当前状态：旧 Developer / LWA / Ads API 均属 AI Fantasy，已停用或待撤回；2creator 的申请文档已按实际值备好，但 Developer / LWA / SPP / Ads API 尚未提交；Meta / Instagram 未开始。
+- 当前状态：旧 Developer / LWA / Ads API 均属 AI Fantasy，已停用或待撤回；2creator 的 Developer 账号与 LWA `EarningAPP` 已建；Ads Partner Network 申请 2026-12-03 被拒，原因是提交的 `earning.app` 未展示广告服务；新官网已建在 `/Users/colna/WORK/2creator-site/`，含 Amazon Ads 服务页、隐私政策与条款，待部署到 2creator.ai 后用新站重提；SPP / SP-API 未开始；Meta / Instagram 未开始。
 - 主体变更：AI Fantasy 不再使用；旧 Ads API 先撤回，再用 2creator 重新注册，不复用旧凭证。
 - 申请文档：飞书《Amazon 三个 API 申请》已填实际值；缺公司银行对账单、个人地址证明；CP575A 公司名仍为 SITIN AI INC，需 IRS 8822-B 或 Certificate of Amendment。
 
