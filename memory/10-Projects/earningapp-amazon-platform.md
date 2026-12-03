@@ -140,6 +140,7 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 - [Amazon SPP 与 SP-API 申请材料清单](https://presence.feishu.cn/wiki/WKrgwtBjKi6dySkHinLcm1vbnWe)
 - [Amazon Ads API 申请流程与材料清单](https://presence.feishu.cn/wiki/O7FbwXfiuijYBOkS2dncqEWPnFg)
 - [亚马逊开店流程与资料清单](https://presence.feishu.cn/wiki/K713wagwyiyIE9kOfeAc4Dv4nYe)
+- [Amazon API 进度（当前进度与开店/广告主卡点）](https://presence.feishu.cn/wiki/IsrQws0w6iKXVvkEPLvcn9JxnFe)
 
 ## 8. 待确认
 
