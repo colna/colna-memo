@@ -140,7 +140,7 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 - [亚马逊官方合同角色（13 个）](https://presence.feishu.cn/wiki/CgPAwU32YiHj7bkdNd5cVbyHnZf)
 - [Amazon SPP 与 SP-API 申请材料清单](https://presence.feishu.cn/wiki/WKrgwtBjKi6dySkHinLcm1vbnWe)
 - [Amazon Ads API 申请流程与材料清单](https://presence.feishu.cn/wiki/O7FbwXfiuijYBOkS2dncqEWPnFg)
-- [亚马逊开店流程与资料清单](https://presence.feishu.cn/wiki/K713wagwyiyIE9kOfeAc4Dv4nYe)
+- [TikTok Shop 美区开店 + 亚马逊 FBA 履约全流程（香港主体）](https://presence.feishu.cn/wiki/K713wagwyiyIE9kOfeAc4Dv4nYe)
 - [Amazon API 进度（当前进度与开店/广告主卡点）](https://presence.feishu.cn/wiki/IsrQws0w6iKXVvkEPLvcn9JxnFe)
 
 ## 8. 待确认
@@ -155,7 +155,7 @@ SPP 注册 + 视频验证周期长，所以业务优先级是 P1，启动时间�
 - 新 LWA 的 Return URL 是否改为专用回调路径。
 - 商标状态与持有人。
 - Meta App 是否已创建。
-- 渠道范围：当前只确认 Instagram，TikTok 是否同期做。
+- 渠道范围：TikTok Shop 美区已纳入主销售渠道，与 Amazon FBA/MCF 共用香港主体和库存。
 
 ## 9. 一句话
 
