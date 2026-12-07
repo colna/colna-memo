@@ -43,6 +43,27 @@ Flutter 端已改成：
 
 剩下的是账号：EarningAI 账号由团队开通/内部接口预创建，`ALLOW_REGISTRATION` 关闭时不能自助注册。
 
+## 2026-12-07 进一步：TikTok 接口返回的真实原因
+
+用桌面 Chrome 打开授权 URL 后抓 `shop.tiktok.com` 的接口：
+
+```text
+GET /api/auth/creator/app?app_key=6m09vig6qbabi
+→ 200 {"code":36003010,"message":"Your are not register in any region",
+       "data":{"app_name":"EarningAI","company_name":"AI Fantasy, Inc. ",
+               "redirect_url":"https://app-test.earnx7.com/api/v1/earningai2/callback/ttshop"}}
+
+GET /api/auth/creator?app_key=6m09vig6qbabi
+→ 200 {"code":36004005,"message":"can not find related auth record"}
+```
+
+`/api/auth/app/scopes` 正常返回 3 个权限（Showcase 管理、Affiliate Collaboration 读取、Content Posting），说明 **app_key、scopes、回调地址都没问题**。
+
+- 桌面 Chrome 已登录 TikTok，页面因此显示「No permission — You haven't enrolled as a TikTok Shop creator yet」；
+- App 的 WKWebView 没有 TikTok 登录态，`/api/auth/creator/app` 拿不到 creator 数据，页面退化成「No data retrieved — This app does not support data access through APIs」。
+
+结论：不是 state 随机性、不是 app_key、不是 Flutter；是 **TikTok 账号没有 TikTok Shop Creator 入驻**，且 **WebView 没有 TikTok 会话**。
+
 ## 备注
 
 - 2026-12-07 验证：`/api/v1/earningai2/me` 已部署（401 而不是 404），但只认自己的会话。
