@@ -33,6 +33,16 @@ Authorization: Bearer <EarningAPP accessToken>
 2. 在 EarningAPP 后端新增 TikTok 授权端点：`POST /api/v1/tiktok/authorize` 返回 authorizationUrl，`GET .../callback` 绑定后回跳；客户端用 WebView 打开并拦截回调。
 3. 若必须直接用 `earningai2`：App 内要额外登录 EarningAI2 账号（独立 email/password），不推荐。
 
+## 2026-12-07 后续：已切换客户端到 earningai2
+
+Flutter 端已改成：
+
+- 主登录改为 `POST /api/v1/earningai2/auth/login`（email/password），token 存 `earningai.access_token`；不再用 EarningAPP 的 Apple/provider 登录。
+- `GET /me` 恢复 user + creator；Connect TikTok 走真实 `POST /creators/authorize`，返回 `authorizationUrl` 后用 WebView 打开，回调后重新 `/me`。
+- 旧的 demo 连接、「Connect demo account」、Wallet 入口已从 workspace 移除。
+
+剩下的是账号：EarningAI 账号由团队开通/内部接口预创建，`ALLOW_REGISTRATION` 关闭时不能自助注册。
+
 ## 备注
 
 - 2026-12-07 验证：`/api/v1/earningai2/me` 已部署（401 而不是 404），但只认自己的会话。
