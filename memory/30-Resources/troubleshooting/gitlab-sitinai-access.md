@@ -23,6 +23,16 @@ tags: [gitlab, ssh, sitin]
 3. HTTPS 克隆需要 PAT（本机无存储凭据），走 SSH 更省事。
 4. 本机 Clash TUN 会把域名解析到 fake-IP `198.18.x.x`，对 gitlab.sitinai.com 的 22 端口 SSH / 443 HTTPS 无影响。
 
+## 2026-12-07 复测：SSH 22 超时，改走 HTTPS
+
+- 现象：`ssh -T git@gitlab.sitinai.com` 与 `nc -vz gitlab.sitinai.com 22` 均 `Operation timed out`；HTTPS（443）正常（302 到登录页）。
+- 兜底：本机钥匙串已有 `gitlab.sitinai.com` / 账号 `oauth2` 的 PAT（2026-10-20 创建），`git credential-osxkeychain` 能取到 username+password。
+- 做法：
+  - clone：`git -c credential.helper=osxkeychain clone https://oauth2@gitlab.sitinai.com/<group>/<repo>.git`
+  - 之后把 remote 还原为干净 URL（不带 `oauth2@`），并在仓库内 `git config credential.helper osxkeychain`，pull/push 自动复用钥匙串。
+- 结论：SSH 不通时不阻塞，HTTPS + 钥匙串 PAT 即可；PAT 失效时到 GitLab 网页重新生成并 `git credential-osxkeychain store` 更新。
+
 ## 已从这里克隆
 
 - `~/WORK/sitin-prds`（ai/sitin-prds，PRD 静态站仓库）— 2026-10-09
+- `~/WORK/earningapp-flutter`（e-commerce/earningapp-flutter）— 2026-12-07（HTTPS + 钥匙串 PAT）
