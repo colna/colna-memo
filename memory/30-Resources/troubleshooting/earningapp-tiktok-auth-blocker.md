@@ -36,4 +36,6 @@ Authorization: Bearer <EarningAPP accessToken>
 ## 备注
 
 - 2026-12-07 验证：`/api/v1/earningai2/me` 已部署（401 而不是 404），但只认自己的会话。
-- 实体机安装另见：`leo的iPhone 😉` / `象` 在 `devicectl` 里都是 unavailable；`devicectl install` 报 CoreDeviceError 4016，需要插线、解锁、信任、开开发者模式。
+- 实体机：用户后来插上的是一台 **iPhone X（iPhone10,3，ECID 6277734796118074）**，`devicectl` 显示 `Pairing State: unsupported`、无 OS/名称、DDI 不可用，`devicectl install` 报 CoreDeviceError 4016/1014。iPhone X 最高 iOS 16.7，Xcode 27 的设备开发支持已不覆盖它。
+- 签名：项目 `DEVELOPMENT_TEAM = 39CFYH6W55`，本机唯一有效开发证书是 `Apple Development: richardzhang1999@163.com`（team `PD2XGB735Y`）；`flutter build ios --debug` 报 couldn't code sign。需要换 team/重新登录对应 Apple ID，或改用 `PD2XGB735Y` + 新 bundle id。
+- `leo的iPhone 😉`（iPhone 13）和 `象`（iPhone 17 Pro）在 `devicectl` 里仍是 unavailable（需插线/解锁/信任/开发者模式）。
