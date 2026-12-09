@@ -59,8 +59,12 @@ snssdk1233://chat/message?uid=<uid>
 `shared_prefs/aweme_user.xml` 的 `current_foreground_uid`、`logged_in_uid_list`（逗号分隔）。
 换号只能先在 app 里登录；未登录账号直接报错，不要指望脚本切号。
 
-## 两个踩过的坑
+## 三个踩过的坑
 
+- **`Java.choose` 会拿到已关闭会话的 `SendMessageVM`**：实例还在堆里，但 scope 已销毁，
+  `hb3` 静默丢消息且不抛异常，脚本仍返回 `ok:true`。判断活跃态用反射读父类的
+  `isCleared`（true 即已关闭），`findChatState` 取 `isCleared=false` 的实例；换会话后
+  目标 `SessionInfo` 可以直接复用，`hb3` 按传入的 `si` 路由。
 - **`Java.perform(fn)` 不返回 fn 的返回值**（frida-java-bridge 7.x）。RPC 里要拿结果用
   `Java.performNow(fn)`，或者把结果写到外层变量再返回。
 - **`URL.$new(url).openConnection()` 返回 `java.net.URLConnection`**，没有 `getResponseCode()` /
@@ -75,6 +79,10 @@ cd /Users/colna/WORK/tiktok-dm
 ./.venv/bin/python dm.py colan378 "hello"
 ./.venv/bin/python dm.py --whoami
 ./.venv/bin/python dm.py --resolve dirrector82
+
+# Agent Skill：封装体检/发送/批量任务（自动 forward、拉起 frida-server、重编译 bundle）
+python3 ~/.agents/skills/tiktok-dm-send/scripts/tiktok_dm.py doctor
+python3 ~/.agents/skills/tiktok-dm-send/scripts/tiktok_dm.py send colan378 "hello"
 ```
 
 ## 纯 HTTP（不依赖手机 / root）
