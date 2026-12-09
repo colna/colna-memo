@@ -108,3 +108,41 @@ node dm_http.mjs --as colan378 <id> "text"
    正则 `"wid":"(\d+)"` 补一次即可。
 
 能力边界：只有 `/v1/message/send`，没有 conversation/create，**不能给没聊过的人发第一条**。
+
+## 首次会话：/v2/conversation/create
+
+之前只能发已有会话。web 端建 1:1 会话走 **IM cmd 609**：
+
+```
+path = /v2/conversation/create
+body = RequestBody{ 609: CreateConversationV2RequestBody }
+CreateConversationV2RequestBody:
+  1 conversation_type   int32   (ONE_TO_ONE_CHAT = 1, GROUP_CHAT = 2)
+  2 participants        repeated int64   ← 客户端发的是 [对方 uid, 自己 uid]
+  3 persistent          bool
+  4 idempotent_id       string
+  11 biz_ext            map<string,string>
+```
+
+会话已存在时服务端返回同一个会话，所以这条也能当「取会话」用（比翻收件箱快）。
+响应 `CreateConversationV2ResponseBody{ 1 conversation(ConversationInfoV2), 2 check_code, 3 check_message, 4 extra_info, 5 status }`，
+`ConversationInfoV2` 的 1 = conversation_id 字符串、2 = conversation_short_id、6 = first_page_participants。
+
+拼 protobuf 时注意：uid 在 int64 范围内（< 9.2e18），19 位 uid 也能放下；
+generic `RequestBody` 里各 body 的字段号 = cmd（如 609 → 4874 = 609*8+2），
+所以只要把 `{ 609: <body> }` 塞进 envelope 的 field 8。
+
+## envelope status = 0 不代表发出去了
+
+`/v1/message/send` 被风控拦时，envelope 仍然是 status 0，真正的结果在
+响应 `body.f6`（**字符串 JSON**）：
+
+```json
+{"status_code":7195,
+ "status_msg":{"msg_type":1006,"msg_content":{"tips":"This message may be in violation of our Community Guidelines, and has not been sent ..."}},
+ "decision_type":"","raw_check_code":2,"decision_detail":"ban","decision_rule_id":"70070"}
+```
+
+`7195` = sending ban（账号被临时禁止发送），表现为：接口返回成功、会话里没有气泡。
+tca-js 的 `sendMessage()` 不解析这段，会误报成功；自己拼请求并检查 `status_code` 才可靠。
+封禁通常是行为触发（短时间给陌生人大量发消息），解除前换号或等风控冷却。
