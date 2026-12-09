@@ -71,3 +71,11 @@ curl -s http://IP/health                 # ok
 curl -s -o /dev/null -w '%{http_code}' http://IP/
 # WS 升级：返回 101 Switching Protocols
 ```
+
+## 2026-12-09 从本机构建镜像时踩的坑（Vela 迁移）
+
+1. **Docker Hub 拉不动，报 `dial tcp 162.125.1.8:443: i/o timeout`**：`162.125.1.8` 是 Dropbox 的地址，说明 DNS 被劫持到了黑 IP，不是 registry 真的慢。解决：换镜像源 `docker.m.daocloud.io/library/<image>`（本机、服务器都可用），拉完 `docker tag` 回原名。
+2. **构建容器内 `cargo` 下载 crate 超时**（宿主换镜像源对 buildkit 容器无效，`--network host` 也没用）。解决：在 Dockerfile 里写 cargo 源替换到 `sparse+https://rsproxy.cn/index/`（实测 0.29s 响应），比 vendor 省事；`cargo vendor --offline` 会因为 index 缺 `js-sys` 之类失败。
+3. **`rust:1.85-bookworm` 编译失败：`uuid@1.29.3 requires rustc 1.89.0`**。不想拉 1.5GB 的新 rust 镜像时，`cargo update -p uuid --precise 1.11.1` 即可（vela 只用 `Uuid::new_v4`，API 兼容）。
+4. **`docker save` 传镜像前必须确认架构**：Mac 上直接 `docker pull redis:7-alpine` 拿到的是 arm64，传到 x86 服务器后容器报 `exec format error`。要先 `docker pull --platform linux/amd64`，或者在服务器上用镜像源重新拉。
+5. **aichat-hindsight 官方 Dockerfile 构建不了**：它从 GitHub 下 async-profiler 与 OTel agent。轻量部署写精简版即可（`vela/deploy/aliyun/Dockerfile.aichat`，只 `FROM temurin:21-jre` + jar），本机没装的工具链也不用装。
