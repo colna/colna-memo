@@ -172,3 +172,38 @@ aichat-hindsight 暴露 `/api/agent/run`（会话式），Vela 的 `script-agent
 - [ ] B TTS：自托管 / 云 TTS / 先 mock
 - [ ] C onia：只停容器 / dump 后全停 / 删除
 - [ ] D Agent：改 script-agent 适配 / 改 Vela 直连
+
+---
+
+## 7. 决策更新（2026-12-09，用户确认）
+
+| 项 | 决定 |
+|---|---|
+| 音色克隆 | **从 Vela 移除**，后续独立成另一个项目；Vela 只管理可直接使用的系统音色 |
+| TTS | 用 **火山引擎 Doubao Seed TTS**（`doubao-seed-tts-3.0`），不再部署 VoiceStudio |
+| 实例 | 待确认（不含本地 TTS 后，2C4G 足够） |
+| onia | **彻底删除容器与数据卷** |
+| Agent | Vela **直接调 aichat-hindsight** |
+
+### 7.1 实测事实（2026-12-09）
+
+- **TTS 不在 aichat-hindsight 里**：火山 TTS 的现有实现位于 `wechat-agent-bridge/feishu_bridge.py:synthesize_voice`，协议为 `POST {base}/text-to-speech/{voice_id}/streaming` + JSONL 流（`event=audio` 的 base64 分片）。
+- **火山 API 支持直出 PCM**：`output_format={"format":"pcm","sample_rate":24000}`（`bit_rate` 只对 mp3/ogg_opus 有效，带 PCM 会报 `invalid_output_format`）。实测 4s 中文：首包 0.35s、总耗时 0.58s、RTF 0.15。
+- **aichat `/api/agent/run` 不能当通用文本生成用**：它绑定 `PromptRouter` 的陪聊 prompt 模块、persona 与 IG hooks（AIPolice/contact deflect），直接用于直播口播会被污染。
+- 因此给 aichat 新增 `POST /api/generate`（`{system, prompt, temperature, maxOutputTokens}` → `{text}`），复用其 LLM provider/路由，不走 AgentLoop。实现：`aichat-hindsight/src/main/kotlin/io/presence/aichat/routes/GenerateRoutes.kt`。
+
+### 7.2 已完成的代码改动
+
+**Vela**（`/Users/colna/WORK/vela`）：
+
+- `crates/vela-tts`：新增 `VolcengineTts` adapter（JSONL 流 → PCM16 24k 分片；`clone_voice` 明确报不支持）+ 5 个单测。
+- `crates/vela-server`：`VELA_TTS_ADAPTER=volcengine` 分支；`VELA_AI_BACKEND=aichat` 时 `/v1/ai/*` 转调 aichat `/api/generate`；删除 `/v1/voices/clone` 路由与文件上传/对象存储依赖；`POST /v1/voices` 支持可选 `provider_voice_id`。
+- `apps/admin`：音色页去掉克隆/录制/上传，改成「名称 + 火山音色 ID」。
+- 新增 `Dockerfile`、`.dockerignore`、`deploy/aliyun/{docker-compose.yml,Caddyfile,.env.example,.env.aichat.example}`。
+- 验证：`cargo clippy --workspace --all-targets -D warnings` 通过、`cargo test --workspace` 全绿、`pnpm --filter @vela/admin build` 通过。
+
+**aichat-hindsight**：新增 `/api/generate` 路由并在 `Application.kt` 注册，`./gradlew compileKotlin` 通过；`shadowJar` 产出 `build/libs/aichat-hindsight-all.jar`（74MB）。
+
+### 7.3 目标栈（`/opt/vela`）
+
+caddy + postgres + redis + vela-server + aichat-hindsight。内存估算 ≈ 1.0–1.2GB，2C2G（1.6G）偏紧，2C4G 稳妥。
