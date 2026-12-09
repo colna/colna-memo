@@ -65,6 +65,10 @@ snssdk1233://chat/message?uid=<uid>
   `hb3` 静默丢消息且不抛异常，脚本仍返回 `ok:true`。判断活跃态用反射读父类的
   `isCleared`（true 即已关闭），`findChatState` 取 `isCleared=false` 的实例；换会话后
   目标 `SessionInfo` 可以直接复用，`hb3` 按传入的 `si` 路由。
+- **`ok:true` + 界面上出现气泡 ≠ 送达**（2026-12-09 复现）：给 `shenshaoss` 发第一条后
+  会话里立刻出现气泡（2:07），几分钟后再发一条、退出重进会话，第一条气泡消失、收件箱预览
+  也只剩后一条 —— 说明第一条只是乐观 UI，`hb3` 实际丢了。验收别只看"发完立刻截的图"：
+  要**退出会话再重进**（或看收件箱里的 last message 预览）确认仍在；首次给某账号发尤其要这样验。
 - **`Java.perform(fn)` 不返回 fn 的返回值**（frida-java-bridge 7.x）。RPC 里要拿结果用
   `Java.performNow(fn)`，或者把结果写到外层变量再返回。
 - **`URL.$new(url).openConnection()` 返回 `java.net.URLConnection`**，没有 `getResponseCode()` /
