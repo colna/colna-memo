@@ -150,3 +150,38 @@ generic `RequestBody` 里各 body 的字段号 = cmd（如 609 → 4874 = 609*8+
 `7195` = sending ban（账号被临时禁止发送），表现为：接口返回成功、会话里没有气泡。
 tca-js 的 `sendMessage()` 不解析这段，会误报成功；自己拼请求并检查 `status_code` 才可靠。
 封禁通常是行为触发（短时间给陌生人大量发消息），解除前换号或等风控冷却。
+
+## 「发了但没发出去」：message request 限额（2026-12-10 实测）
+
+**现象**：UI 模式连发几十条后，发送动作照常成功（输入框清空、Send 点中、`ok:true`），
+但会话里气泡旁是**红色感叹号**，会话底部有一行系统提示：
+
+```
+You've sent message requests to too many chats. Try again later.
+```
+
+**根因**：TikTok 对「首次给陌生人建会话」有单独限额（message request），
+和 sending ban（`status_code=7195`）不是一回事：这个限额只拦**新会话**，
+已有会话照常能发；接口层可能仍返回成功，只有 UI 里有感叹号。
+
+**怎么发现**：不能只看发送返回值。逐条打开会话、`uiautomator dump`，
+在页面 text 里找 `too many chats` / `too many message requests` / `try again later`。
+本仓库实现：`outreach/audit.py`（读 CSV 的「已发」行 → 深链开会话 → dump → 命中就改「退信」并写备注）。
+
+**实测节奏**（298 条美区达人，账号 Colna_Y）：
+- 21:34 起发，22:20 左右开始被拦；之后限流窗口内**偶发**成功（约 1 成），大部分被拦。
+- 结论：`ok:true` 只能算「点了发送」，批量首触必须配审计，不能拿返回值当送达。
+
+**规避**：
+- 首触按小时限额发（实测 40 分钟内约 30 条新会话就会触发），发一批停一段时间。
+- 发完立刻抽查 5–10 条会话有无感叹号，别等全量跑完才发现。
+- 触发后继续发只会浪费配额与加深风控，应停手等窗口过期。
+
+## uniqueId → uid 不要在手机上解析
+
+手机端 `resolve` 依赖 app 内网页兜底（`httpGet`），TikTok 侧经常直接
+`SSLHandshakeException: connection closed`，一批 handle 全解析失败。
+可靠做法是在电脑上走代理抓 `https://www.tiktok.com/@<handle>`，
+从 `webapp.user-detail` 片段里正则取 `"id":"<uid>"` 与 `"uniqueId"` 做校验
+（本仓库 `outreach/resolve_uids.py`，结果落 `outreach/uids.json`，发送器优先读它）。
+解析出的 uid 直接喂深链 `snssdk1233://chat/message?uid=<uid>`，绕开手机端网页。
