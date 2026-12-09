@@ -76,3 +76,27 @@ cd /Users/colna/WORK/tiktok-dm
 ./.venv/bin/python dm.py --whoami
 ./.venv/bin/python dm.py --resolve dirrector82
 ```
+
+## 纯 HTTP（不依赖手机 / root）
+
+已验证可用的组合：Node 22 + `tca-js` + 一次浏览器登录。
+
+```
+node login_manual.mjs --as colan378     # 有头 Chrome 手动登录，导出 creds-colan378.json
+node dm_http.mjs --as colan378 <id> "text"
+```
+
+三个必须知道的点：
+
+1. **IM 主机不能用新加坡节点**。tca-js 默认 `im-api-sg.tiktok.com` / `im-ws-sg.tiktok.com`，
+   对美区账号（`store-country=us`、`vdc=useast5`）所有 IM 请求返回 `status 200005`
+   （库把它映射成 `SESSION_EXPIRED`，极易误判为 cookie 过期）。手动登录的浏览器实际请求的是
+   `im-api.tiktok.com`，改过去立刻正常。`patch-tca.mjs` 做了这个替换。
+2. **发消息必须有 ticketGuard**（2026-12-11 起）。它是 web 端 `security-sdk` 存在 IndexedDB
+   `secure-store/cryptvalues` 里的一对 P-256 密钥 + AES-GCM 加密的 ticket，解码后是
+   `{privateKey, publicKey, tsSign, ticket}`。只有 cookie 能读会话，发送会被网关拦
+   （`status_code 7` → `SESSION_BLOCKED`）。只能从浏览器登录态里取，所以纯 cookie 复制不够。
+3. **wid 有时不在 `getContext()` 里**。`/api/v1/web-cookie-privacy/config` 用 cookie 请求，
+   正则 `"wid":"(\d+)"` 补一次即可。
+
+能力边界：只有 `/v1/message/send`，没有 conversation/create，**不能给没聊过的人发第一条**。
