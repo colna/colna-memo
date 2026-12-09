@@ -79,3 +79,13 @@ curl -s -o /dev/null -w '%{http_code}' http://IP/
 3. **`rust:1.85-bookworm` 编译失败：`uuid@1.29.3 requires rustc 1.89.0`**。不想拉 1.5GB 的新 rust 镜像时，`cargo update -p uuid --precise 1.11.1` 即可（vela 只用 `Uuid::new_v4`，API 兼容）。
 4. **`docker save` 传镜像前必须确认架构**：Mac 上直接 `docker pull redis:7-alpine` 拿到的是 arm64，传到 x86 服务器后容器报 `exec format error`。要先 `docker pull --platform linux/amd64`，或者在服务器上用镜像源重新拉。
 5. **aichat-hindsight 官方 Dockerfile 构建不了**：它从 GitHub 下 async-profiler 与 OTel agent。轻量部署写精简版即可（`vela/deploy/aliyun/Dockerfile.aichat`，只 `FROM temurin:21-jre` + jar），本机没装的工具链也不用装。
+
+6. **最终方案**：不降 `uuid`，直接用 `docker.m.daocloud.io/library/rust:1.94-bookworm`（2.73GB，需重试拉取，`short read: unexpected EOF` 很常见，循环 pull 3 次即可）。`debian:12-slim` 运行时镜像只 36.9MB。
+
+## SSH 22 被中间设备阻断 → 加开 2222
+
+2026-12-09 切流当天出现：`TCP 22 握手成功`，但 SSH 客户端在 KEX banner 前被 RST，`sshd` 侧日志是 `banner exchange: ... invalid format`（大量扫描器流量）。服务器本身正常（`ss` 显示 sshd 监听、`systemctl is-active ssh` = active）。
+
+- **不要改 `MaxStartups`**：`MaxStartups 100:200:300` 在新版 OpenSSH 里直接 `Invalid MaxStartups spec`，sshd 起不来（会连带 22 端口全断，只能靠云助手救回）。
+- 有效做法：`/etc/ssh/sshd_config.d/99-ops.conf` 写 `Port 22` + `Port 2222`，云防火墙放行 2222，然后 `sshd -t && systemctl restart ssh`。2222 端口不受该中间设备策略影响，可稳定 SSH/rsync。
+- 全部 SSH 都不可用时，用 `aliyun swas-open RunCommand`（参数是 `--CommandContent`，没有 `--Command.1`；`RegionId` 必须是 `ap-southeast-3`，否则 `NotFoundInstance`），再用 `DescribeInvocationResult` 解 base64 取输出。

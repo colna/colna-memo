@@ -207,3 +207,31 @@ aichat-hindsight 暴露 `/api/agent/run`（会话式），Vela 的 `script-agent
 ### 7.3 目标栈（`/opt/vela`）
 
 caddy + postgres + redis + vela-server + aichat-hindsight。内存估算 ≈ 1.0–1.2GB，2C2G（1.6G）偏紧，2C4G 稳妥。
+
+---
+
+## 8. 上线结果（2026-12-09 16:40 完成切流）
+
+| 项 | 结果 |
+|---|---|
+| 域名 | `onia.asia` / `www` → vela web（Vela 官网）、`admin` → vela admin、`api` → vela-server |
+| 证书 | 复用卷 `onia_caddy_data`，`CN=onia.asia` 有效期至 2027-02-14，未重新签发 |
+| 容器 | `vela-caddy` / `vela-server` / `vela-aichat` / `vela-postgres` / `vela-redis`，全部 `restart: unless-stopped` |
+| onia | 容器、网络、`onia_pgdata`、`onia_caddy_config`、`/opt/onia` 全部删除；数据库 dump 留在 `/opt/vela/backup/onia-20261209-153211.sql.gz`（1.1MB，sha256 `87b46e5b…3076d5`） |
+| 磁盘 | 40G 用 7.5G（21%） |
+| 内存 | 5 容器常驻约 960MB / 1676MB，available ~700MB |
+
+### 8.1 验收记录
+
+- `GET /healthz` → `{"live_adapter":"mock","ok":true,"tts_adapter":"volcengine"}`
+- `GET /v1/system/status` → `tts_healthy: true`
+- `POST /v1/voices/:id/preview` → 200，WAV PCM16 24k 单声道（试听 4s 音频 192KB，服务器侧 0.76–1.25s，跨公网 2.5s 首包）
+- `POST /v1/ai/reply` / `/v1/ai/generate` → 200，走 aichat，无整段复读
+- WS `/v1/sessions/:id/stream?ticket=` → 101；mock `enter` 事件 → `item_upsert(queued→synthesizing→ready)` → `audio_start 24000Hz` → 6 个二进制分片共 96180 字节（≈2.00s）→ `audio_end` → `played`
+- 首个管理员：`admin@onia.asia`（`VELA_ALLOW_REGISTER=false`，密码见交接，需尽快改）
+
+### 8.2 遗留
+
+- `vela-live` 只有 `MockLive`，真实直播间评论 adapter 未实现。
+- 2C2G 偏紧，建议升 `swas.s.c2m4s50b1.linux`（2C4G）。
+- 服务器 SSH 22 端口在异常网络下会被中间设备按协议特征阻断；已额外开 2222 端口兜底。
