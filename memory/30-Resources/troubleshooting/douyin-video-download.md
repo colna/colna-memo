@@ -67,3 +67,9 @@ uv tool install yt-dlp --index-url https://pypi.tuna.tsinghua.edu.cn/simple
 
 - 测试文件：`/Users/colna/WORK/douyin-downloads/原一 - 怎么还有第二关.mp4`
 - 抖音短链：`https://v.douyin.com/iXcrcCvoBXc/` → 视频 id `7715945646662381814`
+
+## 2026-12-09 复验补充
+
+- 同法对 `https://v.douyin.com/9PIwa1MUaus/`（aweme_id 7389918120334462223）再次成功；yt-dlp 2026.12.06 仍 403，Chrome/Safari cookie 均已过期，证明「浏览器取 `video.currentSrc`」是稳定兜底。
+- 网页端只给一档低码率（本例 br=685，1080×1920 仅 734KB/8.3s）。
+- **换码率接口已死**：`aweme.snssdk.com/aweme/v1/play/?video_id=...&ratio=1080p`、`api-hl.amemv.com/aweme/v1/play/` 均返回 `200` 但 0 字节。想拿更高码率只能走登录态 detail 接口的 `bit_rate` 列表。
