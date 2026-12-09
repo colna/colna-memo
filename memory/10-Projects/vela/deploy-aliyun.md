@@ -1,0 +1,174 @@
+---
+title: Vela + aichat-hindsight 阿里云部署方案（替换 onia）
+date: 2026-12-09
+tags: project, vela, aichat-hindsight, aliyun, deploy, onia, caddy
+---
+
+# Vela + aichat-hindsight 阿里云部署方案
+
+**目标**：把 Vela（口播平台）与 aichat-hindsight（Agent）部署到现有阿里云轻量实例，停用 onia 服务，域名沿用 `onia.asia`。
+
+**定位**：Vela 读直播间评论 + 口播脚本，由 Agent 生成口播内容，TTS 出声。
+
+---
+
+## 1. 现状（2026-12-09 实测）
+
+| 项 | 值 |
+|---|---|
+| 实例 | 轻量应用服务器 `d55838ebced4405fab1c8185fe4d1e0d` |
+| 地域 | `ap-southeast-3`（吉隆坡） |
+| 规格 | `swas.s.c2m2s40b1.linux` → 2C / **2G（可用 1.6G）** / 40G（剩 31G） / 200Mbps |
+| 系统 | Debian 12，x86_64，Docker 29.9.3 + Compose v5.7.1 |
+| 登录 | `ssh -i ~/.ssh/onia_deploy root@47.250.210.196`（KEX 偶发超时） |
+| 云 CLI | `aliyun --profile onia swas-open ...`（轻量不支持 workbench） |
+| 防火墙 | 22 / 80 / 443 放行 |
+
+**正在跑**（已运行 2–3 周）：
+
+| 容器 | 镜像 | 说明 |
+|---|---|---|
+| `onia-server` | `onia-server:latest` | Rust，:8080 |
+| `onia-caddy` | `caddy:2-alpine` | 反代 + 自动 TLS，证书在卷 `onia_caddy_data` |
+| `onia-postgres` | `postgres:16-alpine` | onia 库 12MB，健康 |
+
+**域名解析**：`onia.asia` / `www` / `api` / `admin` 全部 A → `47.250.210.196`。
+
+**Caddy 现状**：
+- `onia.asia, www` → `/srv/web`（SPA）+ `/v1/*`、`/health` → onia-server
+- `api.onia.asia` → onia-server 全量
+- `admin.onia.asia` → `/srv/admin`（SPA）+ `/v1/*`、`/health` → onia-server
+
+---
+
+## 2. 目标架构
+
+```
+                    ┌──────────────── Caddy (80/443, 复用 onia_caddy_data 卷) ─────────────┐
+onia.asia / www  ──►│ /srv/web        (vela-web 官网静态)                                  │
+admin.onia.asia  ──►│ /srv/admin      (vela-admin SPA) + /v1/* → vela-server:8081           │
+api.onia.asia    ──►│ 全量 → vela-server:8081                                              │
+                    └──────────────────────────────────────────────────────────────────────┘
+vela-server (Rust :8081)  ──► postgres:16 (onia-postgres 容器内新建 vela 库)
+                          ──► vela-script-agent (Node :8082) ──► aichat-hindsight (JVM :8080) ──► DeepSeek
+                          ──► TTS adapter ──► 见「阻塞项 B」
+```
+
+容器清单：
+
+| 容器 | 资源估算 | 用途 |
+|---|---|---|
+| `vela-caddy` | 30MB | 反代 + TLS（替换 onia-caddy） |
+| `onia-postgres`（复用） | 150MB | 新建 `vela` 库 |
+| `vela-server` | 80MB | 主服务 |
+| `vela-script-agent` | 90MB | AI 话术（改造成转发 aichat） |
+| `aichat-hindsight` | 700–900MB（`-Xmx768m`） | Agent |
+| `redis` | 20MB | aichat-hindsight 必需 |
+| `vela-voicestudio`（可选） | **≥4–8GB** | 见阻塞项 B |
+
+**内存测算**：不含 TTS ≈ 1.1–1.3GB，在 1.6GB 上必然频繁 OOM；含 TTS 需 8GB。
+
+---
+
+## 3. 阻塞项（需决策）
+
+### A. 实例规格
+
+现有 2C2G 跑不动（JVM + PG + Node + Redis 已到上限）。可升级套餐（`ListInstancePlansModification` 返回）：
+
+| 套餐 | 规格 | 够用场景 |
+|---|---|---|
+| `swas.s.c2m4s50b1.linux` | 2C4G / 50G | 不含 TTS |
+| `swas.s.c4m8s70b1.linux` | 4C8G / 70G | 含 CPU 推理 TTS |
+| `swas.d.c2m8s120b1.linux` | 2C8G / 120G | 含 TTS，磁盘更宽 |
+
+价格 API 不返回，需控制台确认。升级为不可逆（降配要重装）。
+
+### B. TTS 引擎（决定产品能不能真出声）
+
+| 方案 | 优点 | 代价 |
+|---|---|---|
+| 服务器自托管 VoiceStudio | 已有 adapter，零代码 | 镜像 17.8GB；PyTorch **仅 CPU**，中文短句 RTF 很可能 >1；AGPL + 模型非商用；需 8G 内存 |
+| 阿里云智能语音合成 / CosyVoice | 低延迟、合规、按量付费 | 需新写 Rust `TtsAdapter`（约 150 行，HTTP + 流式 PCM） |
+| 先 `VELA_TTS_ADAPTER=mock` 上线 | 最快验证部署链路 | 只有提示音，不能对外称「真口播」 |
+
+### C. onia 的处置
+
+| 选项 | 说明 |
+|---|---|
+| 只停容器，保留卷与 `/opt/onia` | 可随时 `docker start` 回滚，占约 150MB 内存（若 PG 也停则 0） |
+| dump 备份后全停，保留卷 | 回滚需 reload 镜像 + 恢复 dump |
+| 删除容器与卷 | 不可回滚，不建议 |
+
+### D. Agent 对接方式
+
+aichat-hindsight 暴露 `/api/agent/run`（会话式），Vela 的 `script-agent` 暴露 `/v1/{generate,rewrite,reply}`。两种接法：
+
+1. **改 script-agent 做适配**（推荐）：保留 `/v1/*` 契约，内部转发 aichat，Vela 主服务零改动
+2. 改 Vela 直接调 aichat：要动 Rust 侧协议与鉴权
+
+---
+
+## 4. 执行步骤（决策确定后）
+
+### 阶段 0：备份与镜像构建（本地，不动服务器）
+
+1. 备份 `/opt/onia`（Caddyfile、.env、admin/web）到本地
+2. `pg_dump` onia 库 → `onia-20261209.sql.gz` 落 `/opt/onia/backup/`
+3. 新增 `vela/Dockerfile`（builder `rust:1.85-bookworm` → `debian:12-slim`）与 `docker/Dockerfile.script-agent`（`node:22-alpine`）
+4. `docker buildx build --platform linux/amd64` 构建 3 个镜像（vela-server / script-agent / aichat）
+5. 本地 `pnpm --filter @vela/admin build`、`--filter @vela/web build` 出静态包
+6. aichat：`gradlew shadowJar` 出 fat jar（需 JDK21，走 Docker builder）
+
+### 阶段 1：规格升级（如选）
+
+`aliyun --profile onia swas-open UpgradeInstance`，重启后核对内存。
+
+### 阶段 2：上传与编排
+
+1. `docker save | gzip | ssh 'gunzip | docker load'`（KEX 不稳时用 `rsync --partial --append` 循环）
+2. `rsync` 静态包到 `/opt/vela/{admin,web}`
+3. 写 `/opt/vela/docker-compose.yml`、`Caddyfile`、`.env`（`chmod 600`）
+4. `docker compose up -d`
+
+### 阶段 3：域名切换与停 onia
+
+1. `docker stop onia-server`（先停上游，Caddy 还未切）
+2. 改 Caddyfile 上游 → `restart caddy`（复用 `onia_caddy_data` 卷，证书不重签）
+3. `docker stop onia-caddy`（新 Caddy 容器名 `vela-caddy`，占用 80/443）
+4. 确认 PG 内 `onia` 库保留
+
+> 顺序不可颠倒：先切 Caddy 再停旧 Caddy 会丢端口；先停 Caddy 会中断 TLS。
+
+### 阶段 4：验收
+
+| 检查 | 期望 |
+|---|---|
+| `curl -s https://api.onia.asia/healthz` | `{"ok":true,...,"live_adapter":"mock"}` |
+| `https://admin.onia.asia` | 登录页 200，可注册 |
+| `https://onia.asia` | 官网 200 |
+| `cargo`/`e2e` 等价 | 注册 → 建音色 → 建话术 → 开会话 → WS 收到音频 |
+| TTS | 按决策 B 验证（真音频或 mock 提示音） |
+| aichat | `curl /health` 200，`/v1/ai/reply` 返回非空 |
+| 资源 | `free -m` 可用 >300MB，无 OOM（`dmesg | grep -i oom`） |
+| 回滚 | `docker start onia-server` + 恢复 Caddyfile 可复原 |
+
+---
+
+## 5. 风险
+
+1. **内存**：JVM 在 1.6G 上必须 `-Xmx768m -XX:MaxRAMPercentage` 并用 swap 兜底；优先升级。
+2. **TTS 实时性**：CPU 推理大概率跟不上直播语速，正式对外前必须压测 RTF。
+3. **许可证**：VoiceStudio AGPL + 模型非商用，商业发布前必须换引擎或取得授权。
+4. **SSH KEX 不稳**：大文件走 rsync 重试；远端操作可用 `aliyun swas-open RunCommand` 兜底。
+5. **TLS 证书**：必须复用 `onia_caddy_data` 卷，否则重新签发可能触发 Let's Encrypt 频率限制。
+6. **直播平台接入**：本方案不含真实弹幕（Vela 仍是 MockLive），需另做 live bridge。
+
+---
+
+## 6. 待决策
+
+- [ ] A 规格：2C4G / 4C8G / 2C8G
+- [ ] B TTS：自托管 / 云 TTS / 先 mock
+- [ ] C onia：只停容器 / dump 后全停 / 删除
+- [ ] D Agent：改 script-agent 适配 / 改 Vela 直连
