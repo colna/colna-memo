@@ -78,3 +78,28 @@ uv tool install yt-dlp --index-url https://pypi.tuna.tsinghua.edu.cn/simple
 
 - 分享短链 `https://www.iesdouyin.com/share/video/7604866034831317610/` 同法成功：browse 打开 `douyin.com/video/<id>` → `video.currentSrc` → curl 下载，得 2160×3840 HEVC、9.45s、2.6MB（br=2240）。
 - 补充两条已死的旧路：`iesdouyin` 分享页的 `_ROUTER_DATA` 只剩壳数据（无 `url_list`）；`www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=` 返回 `200` 但空体。
+- 新增死路：`www.douyin.com/aweme/v1/web/aweme/detail/` 带 Chrome 全量 cookie 仍 `403 Blocked by ArgusSecurityPlugin Uifid Not Found`（Argus 要前端签名字段，不是 cookie 问题）。
+
+## 2026-12-10 补充：想要「公网可读 url」时取 `<source>` 而不是 `currentSrc`
+
+用户可能不是要下载，而是要一个别人/别的程序能直接访问的地址。这时从 `<video>` 的所有 `<source>` 里挑：
+
+```js
+[...document.querySelectorAll('video source')].map(s => s.src)
+```
+
+同一视频会给出 3~4 个候选，实测差别很大：
+
+| 类型 | 形如 | 免 Referer | 说明 |
+|------|------|-----------|------|
+| 直连 CDN `v26-web.douyinvod.com/...` | 路径 hash + `l=` | ❌ 403 | 必须带 `Referer: https://www.douyin.com/` |
+| 直连 CDN `v11-weba.douyinvod.com/...` | 同上但换了 host | ✅ 200 | 真·公网可读，**优先用这个** |
+| 播放接口 `www.douyin.com/aweme/v1/play/?...` | 带 `sign`/`uifid`/`video_id` | ✅ 302 | 302 到 CDN，location 里带 `expire=<ts>`（本例 +3609s ≈ 1 小时），可当「刷新直链」用 |
+
+要点：
+
+- `v*‑web.douyinvod.com` 各 host 的风控策略不一样，同一个视频 `v26-web` 要 Referer、`v11-weba` 不要；**逐个试，别只取 `currentSrc`**。
+- `v11-weba` 那条响应头带 `Access-Control-Allow-Origin: *` + `Access-Control-Allow-Headers: range`，即跨域 `<video>`/`fetch` 也能用（能嵌入网页）。
+- 时效：详见 `aweme/v1/play/` 的 `expire` 参数，约 1 小时；直连 CDN 链接同理，过期 403。要长期可用只能自己转存。
+- 匿名图床上传在 2026-12-10 全部不可用：`catbox.moe` 直接断连（exit 52）、`0x0.st` 回 503（官方说暂停以清理 AI 爬虫滥用）、`tmpfiles.org` exit 35。想给「长期公网链接」只能用自己的 OSS/对象存储或自己起的静态服务。
+- 本次产物：`/Users/colna/WORK/douyin-downloads/狮紫 - 不知道 我的脸蛋很曼妙.mp4`（2160×3840 HEVC + AAC，9.45s，2.6MB）。
