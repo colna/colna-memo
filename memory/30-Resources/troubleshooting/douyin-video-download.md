@@ -73,3 +73,8 @@ uv tool install yt-dlp --index-url https://pypi.tuna.tsinghua.edu.cn/simple
 - 同法对 `https://v.douyin.com/9PIwa1MUaus/`（aweme_id 7389918120334462223）再次成功；yt-dlp 2026.12.06 仍 403，Chrome/Safari cookie 均已过期，证明「浏览器取 `video.currentSrc`」是稳定兜底。
 - 网页端只给一档低码率（本例 br=685，1080×1920 仅 734KB/8.3s）。
 - **换码率接口已死**：`aweme.snssdk.com/aweme/v1/play/?video_id=...&ratio=1080p`、`api-hl.amemv.com/aweme/v1/play/` 均返回 `200` 但 0 字节。想拿更高码率只能走登录态 detail 接口的 `bit_rate` 列表。
+
+## 2026-12-10 复验补充
+
+- 分享短链 `https://www.iesdouyin.com/share/video/7604866034831317610/` 同法成功：browse 打开 `douyin.com/video/<id>` → `video.currentSrc` → curl 下载，得 2160×3840 HEVC、9.45s、2.6MB（br=2240）。
+- 补充两条已死的旧路：`iesdouyin` 分享页的 `_ROUTER_DATA` 只剩壳数据（无 `url_list`）；`www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=` 返回 `200` 但空体。
