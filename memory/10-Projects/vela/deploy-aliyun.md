@@ -230,6 +230,15 @@ caddy + postgres + redis + vela-server + aichat-hindsight。内存估算 ≈ 1.0
 - WS `/v1/sessions/:id/stream?ticket=` → 101；mock `enter` 事件 → `item_upsert(queued→synthesizing→ready)` → `audio_start 24000Hz` → 6 个二进制分片共 96180 字节（≈2.00s）→ `audio_end` → `played`
 - 首个管理员：`admin@onia.asia`（`VELA_ALLOW_REGISTER=false`，密码见交接，需尽快改）
 
+### 8.3 真开播音频出口（2026-12-10）
+
+- **结论**：不要用服务端推 PCM。Mac ↔ 阿里云 `ap-southeast-3` 晚高峰实测 **9–15 KB/s**，而 PCM16/24k 单声道要 48 KB/s，一条 20 秒口播要 90 秒才到，播放端整段缓冲 → 听感是「说 6 秒停 50 秒」。
+- **现方案**：服务端 `VELA_TTS_ADAPTER=silent`（只下发台词 `audio_start`/`audio_end`，不推音频）+ Mac 本地播放器 `~/vela-live/player.mjs`（`~/bin/vela-live` 启动）：WS 收台词 → 本机直连火山 TTS（首音 0.4–0.6s）→ `ffplay` 裸 PCM 推系统默认输出 → **BlackHole 2ch** → 直播伴侣麦克风。
+- **会话**：`ffdfa5cb-4518-4122-97da-a1476a7e14d3`，play_key `0bfddf9d-6308-44d1-8de6-d78fad0a90ff`，`auto_fill_secs=0`（不自动口播）、`auto_reply=true`（只回弹幕）。
+- **弹幕回复**：`POST /internal/douyin/events`（token = `VELA_INTERNAL_TOKEN`）→ `live_events.rs` chat 分支 → `ai::reply_line` → 入队 → 本机播放。`auto_reply=false` 或 AI 失败时回退 `templates.reply`。
+- **设备坑**：系统默认输出会被别的 app 改走（扬声器/耳机/聚合设备 `Vela 直播输出`），播放器每次播放前跑 `~/bin/vela-switch on` 兜底；代价是播放时 Mac 本机听不到自己的声音，要兼顾需把默认输出换成聚合设备并把直播伴侣「扬声器」改成内置扬声器（否则会自己收自己）。
+- **验证**：注入 chat → `play_items` 生成 `reply` → 播放器 0.5s 内出声、7 秒播完；真实 `welcome` 事件证明旁车在正常上报。
+
 ### 8.2 遗留
 
 - `vela-live` 只有 `MockLive`，真实直播间评论 adapter 未实现。
