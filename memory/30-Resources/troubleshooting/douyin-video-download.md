@@ -80,6 +80,24 @@ uv tool install yt-dlp --index-url https://pypi.tuna.tsinghua.edu.cn/simple
 - 补充两条已死的旧路：`iesdouyin` 分享页的 `_ROUTER_DATA` 只剩壳数据（无 `url_list`）；`www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=` 返回 `200` 但空体。
 - 新增死路：`www.douyin.com/aweme/v1/web/aweme/detail/` 带 Chrome 全量 cookie 仍 `403 Blocked by ArgusSecurityPlugin Uifid Not Found`（Argus 要前端签名字段，不是 cookie 问题）。
 
+## 2026-12-10 已封装成 skill：`douyin-video`
+
+上面这套手工流程现在是一条命令，不用再手搓 browse + curl：
+
+```bash
+douyin-video '<链接或整段分享文案>'          # 下载到 ~/Movies/douyin-video
+douyin-video '<...>' --url-only              # 只要已验证可公网访问的直链
+douyin-video --login                         # 一次性登录专用 Chrome（提高码率/过风控）
+```
+
+实现在 `~/agent/skills/douyin-video/scripts/douyin.mjs`（Node 22+，零依赖），关键结论：
+
+- **分享页是唯一稳定入口**：`https://www.iesdouyin.com/share/video/<id>/` 在真实 Chrome 里会自己起播，`<video><source>` 直接给出带签名的 CDN 直链；而 `douyin.com/video/<id>` 直连经常卡在「视频数据加载中」。所以脚本一律先跳到分享页。
+- **未登录也行**：全新 profile + `--headless=new` 实测 4~9 秒出地址（同一视频既见过 1080×1920/br=1099 的 `temp=1` 流，也见过 2160×3840/br=2240 原画，看运气）。
+- **别读 `currentSrc` 当判据**：播放器 loading 动画本身是个 `<video>`（`lf-douyin-pc-web.douyinstatic.com/.../uuu_265.mp4`），`currentSrc` 会先指到它；必须过滤 `douyinstatic` 再取 `<source>`。
+- **驱动方式**：`--remote-debugging-port=0` + 读 user-data-dir 里的 `DevToolsActivePort`（固定端口容易撞），再用 Node 22 内置 `WebSocket` 走 CDP `Runtime.evaluate` 轮询，不需要 puppeteer/playwright。
+- **复制 cookie 不管用**：把 Chrome 的 `Local State` + `Default/Cookies` 拷进新 profile，抖音仍是未登录态（DBSC/加密绑定），要登录只能 `--login` 扫码。
+
 ## 2026-12-10 补充：想要「公网可读 url」时取 `<source>` 而不是 `currentSrc`
 
 用户可能不是要下载，而是要一个别人/别的程序能直接访问的地址。这时从 `<video>` 的所有 `<source>` 里挑：
