@@ -238,6 +238,7 @@ caddy + postgres + redis + vela-server + aichat-hindsight。内存估算 ≈ 1.0
 - **弹幕回复**：`POST /internal/douyin/events`（token = `VELA_INTERNAL_TOKEN`）→ `live_events.rs` chat 分支 → `ai::reply_line` → 入队 → 本机播放。`auto_reply=false` 或 AI 失败时回退 `templates.reply`。
 - **设备坑**：系统默认输出会被别的 app 改走（扬声器/耳机/聚合设备 `Vela 直播输出`），播放器每次播放前跑 `~/bin/vela-switch on` 兜底；代价是播放时 Mac 本机听不到自己的声音，要兼顾需把默认输出换成聚合设备并把直播伴侣「扬声器」改成内置扬声器（否则会自己收自己）。
 - **验证**：注入 chat → `play_items` 生成 `reply` → 播放器 0.5s 内出声、7 秒播完；真实 `welcome` 事件证明旁车在正常上报。
+- **后续**：2026-12-10 晚已加「云推流」MVP（服务器 ffmpeg 直推抖音，脱离本机 OBS），见 [cloud-push.md](cloud-push.md)。
 
 ### 8.2 遗留
 

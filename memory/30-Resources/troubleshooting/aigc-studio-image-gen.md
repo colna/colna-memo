@@ -116,3 +116,27 @@ CLAUDE.md 说输出文件放 `$OUTPUTS_DIR`,但**实测该变量没导出到 she
 - `gpt-image-2.6` / `gpt-image-2.6-sunburst` / `gpt-image-2.6-flare` / `image2.6` 全部 400 `{"error":"未知模型：..."}`。
 - 当前 AIGC 可用仍是 `gpt-image-2` / `gpt-image-2.5-sunburst` / `gpt-image-2.5-flare` / `gpt-image-2-all`。
 - 同日 `gpt-image-2.5-sunburst` + 1024×1024 实测 35s 出 PNG 正常。
+
+## `/api/uploads` 当「公网链接」用（2026-12-10 实测）
+
+需要把本地视频/图片变成**可被别的程序直接访问**的地址时，走 `/api/uploads` 换 OSS URL：
+
+```bash
+curl -F "file=@xxx.mp4;type=video/mp4" \
+     -H "Cookie: aigc_session=<JWT>" \
+     https://aigc-studio.sitinai.com/api/uploads
+```
+
+- **必须带 `;type=`**：裸 `-F "file=@x.mp4"` 是 `application/octet-stream`，被 400 `仅支持上传图片、视频或音频文件` 挡掉。
+- 返回到 `n8n-video-resources.oss-us-west-1.aliyuncs.com/aigc-studio/uploads/<uuid>.<ext>`，无 Referer/无鉴权直连 200。
+- 凭据在 `~/.aigc_studio_creds`（`AIGC_STUDIO_COOKIE`，脚本会自动补 `aigc_session=` 前缀），JWT 7 天过期。
+
+**哪些「直链」不能当公网地址**：
+
+| 来源 | 直连结果 |
+|---|---|
+| TikTok CDN `v19-webapp-prime.us.tiktok.com/...`（yt-dlp `-g`） | 一律 403（Varnish `Error 54113`），带 UA+Referer 也 403，`ft=` 里编了 yt-dlp 的 header/cookie 指纹 |
+| 抖音 CDN `v26-web.douyinvod.com` | 不带 Referer 403 |
+| 抖音 CDN `v11-weba.douyinvod.com` | 免 Referer，`Access-Control-Allow-Origin: *`，有效期约 1 小时 |
+
+所以「要长期公网链接」一律走 `/api/uploads`；抖音 `v11-weba` 只能临时用。

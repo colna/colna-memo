@@ -100,3 +100,11 @@ s.replace("thin limbs, standing\nupright on two legs, realistic rodent", "thin l
 - [AIGC-Studio 生图接口排错](aigc-studio-image-gen.md)
 - [交付物先确认消费方](deliverable-consumer-first.md) —— 出图 prompt 只写视觉，
   不写 Interaction / Data 两段（那是可交互原型工具才要的）
+
+## 6. 角色多视图批量出图（2026-12-10，gpt-image-2.6 / gd.yundu.lol）
+
+- **同一 ref + 同一 prompt 骨架**跑多个机位（正/侧/背/俯/仰），五张脸型一致 → 角色五视图可以并行生成。
+- **去配饰要显式写死**：只写「简洁」不够，必须 `NO ACCESSORIES AT ALL`，否则耳坠/颈饰/发饰会跟着 ref 被画进来。
+- **防抄构图**：ref 段落写 `CHARACTER REFERENCE ONLY` + `Never copy its cropping/background`，
+  否则参考图的裁切与背景会渗进结果。
+- **`/images/edits` 无排他**：`nohup … &` 并行 5 张，单张 59–112s，总耗时约 2 分钟（不是 5 倍）。

@@ -185,3 +185,34 @@ You've sent message requests to too many chats. Try again later.
 从 `webapp.user-detail` 片段里正则取 `"id":"<uid>"` 与 `"uniqueId"` 做校验
 （本仓库 `outreach/resolve_uids.py`，结果落 `outreach/uids.json`，发送器优先读它）。
 解析出的 uid 直接喂深链 `snssdk1233://chat/message?uid=<uid>`，绕开手机端网页。
+
+## 判失败的唯一可靠标志：红色感叹号，不是限额横幅（2026-12-10 补测）
+
+限额横幅（`too many message requests…`）会**残留在已送达会话里**，拿它判失败会成批误报。
+真正失败是气泡左侧的红色感叹号，`uiautomator dump` 里对应：
+
+```xml
+<node class="android.widget.ImageView" content-desc="More info" ... />   <!-- 小尺寸、可点 -->
+```
+
+`tiktok_dm.py` 的 `rate_limited` 检测已改成认这个标记，`audit.py` 同步。
+
+## 发送前 precheck：先开会话查重，再决定发不发
+
+`runner.py` 每行发送前先打开会话 dump 一次，比对是否已有这条文案：
+
+| dump 结果 | 动作 |
+|---|---|
+| 没有这条文案 | 正常发送 |
+| 有，且带红 `!` | 标「需人工重发」，**不自动重发**（否则重复打扰） |
+| 有，且正常 | 标「已发」 |
+| dump 失败 / 超时 | `abort`，**不发送**（早期退化逻辑会照发，导致同一人连发多次） |
+
+配套 `OUTREACH_SKIP_NOTES`（默认 `message request limit,需人工重发,不要发送`）：
+备注命中的行不参与自动发送，留给人工。
+
+## 实测节奏更新
+
+- 120–145s/条（约 27 条/小时）连发 23 条后仍被拦 → **真实上限更接近 20–25 个新会话/小时**。
+- 已有会话不受 message request 限额影响，能发。
+- 测试固定用 `colna_y`（@colan378，uid 7647821315571024910），不拿真实达人试。

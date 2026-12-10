@@ -23,3 +23,14 @@ tags: [project, flutter, ios, android, signing]
 ## 相关
 
 - [EarningAI / workspace 相关排错](../30-Resources/troubleshooting/earningapp-apple-login.md)
+
+## 真机装机补充（2026-12-10 下午，付费团队）
+
+- **可复用脚本**（`~/WORK/earningapp-signing/`）：
+  - `provision-device.mjs <UDID> [名]`：API 注册设备 → 按设备建独立 profile（`EarningAPP LocalTest Dev <名>`）→ 落 mobileprovision。
+  - `install-localtest.sh <UDID> [名]`：provision + 拷 profile 进 Xcode 目录 + 重签 3 个 framework 与主包（`app.entitlements`）+ `devicectl install` + `launch`。
+- **profile 策略**：按设备命名、互不覆盖。不要「删旧建新」，否则早先装好的机器会失效（已踩）。
+- **坑**：
+  - 设备没开开发者模式时装包报 `kAMDMobileImageMounterDiskImageRestricted (0xe800011c)`；`devicectl` 显示 `connected (no DDI)` = 同一件事。开开发者模式并重启后正常。
+  - 免费团队 `PD2XGB735Y` 设备位 3/3 已满，且 Apple 不允许自助删设备 → `-allowProvisioningUpdates` 直接报 `maximum number of registered iPhone devices`；Apple Configurator 装旧包报「无法验证完整性」（`0xe8008012`，profile 不含该机 UDID）都是同因。
+  - 新建 App ID 时 `bundleIdCapabilities` 传 `SIGN_IN_WITH_APPLE` 会被 API 拒（不在允许值），所以包里没有 Apple 登录，仍用空 entitlements。
