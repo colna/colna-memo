@@ -29,6 +29,7 @@ tags: [project, flutter, ios, android, signing]
 - **可复用脚本**（`~/WORK/earningapp-signing/`）：
   - `provision-device.mjs <UDID> [名]`：API 注册设备 → 按设备建独立 profile（`EarningAPP LocalTest Dev <名>`）→ 落 mobileprovision。
   - `install-localtest.sh <UDID> [名]`：provision + 拷 profile 进 Xcode 目录 + 重签 3 个 framework 与主包（`app.entitlements`）+ `devicectl install` + `launch`。
+  - `provision-prod-device.mjs <UDID> [名]` + `install-prod.sh <UDID> [名]`（2026-12-11）：prod bundle `com.fenovia.zorvamyra`（resource `26M2HSPYSZ`）的 Development 装机；构建用 `flutter build ios --release --flavor prod --no-codesign`，签名 entitlements 从生成的 profile 直接提取（含 `applesignin`）。
 - **profile 策略**：按设备命名、互不覆盖。不要「删旧建新」，否则早先装好的机器会失效（已踩）。
 - **坑**：
   - 设备没开开发者模式时装包报 `kAMDMobileImageMounterDiskImageRestricted (0xe800011c)`；`devicectl` 显示 `connected (no DDI)` = 同一件事。开开发者模式并重启后正常。
