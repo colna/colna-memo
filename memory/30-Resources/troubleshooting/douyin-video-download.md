@@ -121,3 +121,56 @@ douyin-video --login                         # 一次性登录专用 Chrome（�
 - 时效：详见 `aweme/v1/play/` 的 `expire` 参数，约 1 小时；直连 CDN 链接同理，过期 403。要长期可用只能自己转存。
 - 匿名图床上传在 2026-12-10 全部不可用：`catbox.moe` 直接断连（exit 52）、`0x0.st` 回 503（官方说暂停以清理 AI 爬虫滥用）、`tmpfiles.org` exit 35。想给「长期公网链接」只能用自己的 OSS/对象存储或自己起的静态服务。
 - 本次产物：`/Users/colna/WORK/douyin-downloads/狮紫 - 不知道 我的脸蛋很曼妙.mp4`（2160×3840 HEVC + AAC，9.45s，2.6MB）。
+
+## 补链与画质（2026-12-14 批量 6 条的实战）
+
+### 链接被抹成乱码 token 时怎么找回
+
+抖音「复制链接」有时不输出 URL，而是 `cAT:/`、`r@E.UL`、`fbA:/`、`pqR:/`、`Tyt:/` 这类 token，只剩
+「作者名 + 标题」。**这是可救的**：用 browse 打开搜索页，按「作者名 + 标题片段」反查 aweme id。
+
+```js
+// browse eval，注意必须抓 li 再取里面的链接
+[...document.querySelectorAll('li')].map(li => {
+  const a = li.querySelector('a[href*="/video/"]');
+  if (!a) return null;
+  return { href: a.getAttribute('href'), text: (li.innerText||'').replace(/\n/g,' | ') };
+}).filter(Boolean).filter(c => c.text.includes('<作者名>'));
+```
+
+要点与踩坑：
+
+- 直接选 `a[href*="/video/"]` 拿不到作者/标题；`li` 的 `innerText` 才带「时长 | 点赞 | 标题 | @作者」。
+- 同名账号极多（「顾七」十几个，混着「顾七动画」「顾七七」），必须**名字 + 标题双重匹配**。
+- **作者主页的作品列表是懒加载 + 风控重灾区**，`a[href*="/video/"]` 经常返回空数组（页面只剩 footer），
+  试过「主页内搜索 Ta 的作品」输入框也会把列表清空。**优先走搜索页，别翻主页**。
+- 关键词太泛（只搜「在吗 茉茉」）会被同名挑战/手势舞刷屏，一定带作者名。
+
+### 画质：脚本可能只拿到低码率流
+
+分享页会同时挂多条码率，脚本「第一条探测通过就用」不保证最高档。实测 `7717693437063234673`：
+
+| 来源 | 码率 | 分辨率 | 标记 |
+|---|---|---|---|
+| 脚本默认命中 | `br=647` | 576x1024 | `qs=11` |
+| 分享页第 2 条 source | `br=752` | 720x1280 | `qs=15` |
+
+- 判断：看直链里的 `br=` / `qs=`（`qs` 越大越清晰），或 `ffprobe` 的 `width/height`。
+- 升档：browse 打开分享页取**全部** `video source`，按 `br=` 挑最大再 curl 下载。
+- 上限取决于原片：不少原片本身就只有 720x1280，别误判成限流。
+
+### headless Chrome 撞「验证码中间页」
+
+脚本自带 profile 的 headless Chrome 有时直接被拦到 `title="验证码中间页"`，报「未取到播放地址」。
+同一批视频改用用户已登录的 Chrome（browse MCP）打开分享页取 source 就正常。批量任务优先用 browse。
+
+### 本批结果（6 条，均落 `~/Movies/douyin-video/original`）
+
+| 作者 | 规格 |
+|---|---|
+| 柴郡猫郡主 | 9.33s 2160x3840 60fps |
+| 腥味猫罐 | 17.60s 2160x3840 30fps |
+| 顾七（在吗#茉茉） | 11.93s 720x1280 30fps |
+| 姜姜饼饼 | 10.87s 1440x1920 60fps |
+| .一隅（天聋地哑） | 14.23s 3840x2160 30fps |
+| 土豆豆（Kokoroo） | 13.65s 2880x2160 60fps |
