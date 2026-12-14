@@ -65,3 +65,45 @@ open -a "Grok Bot" \
 - `SAND_SYSTEM_PROXY` 取值：`proxy` / `direct` / `auto`（默认 auto）；`SAND_HTTPS_PROXY` 需是 `http(s)://host:port` 且无路径。
 - 从 Dock/Finder 启动不会继承 shell 环境变量；要么用上述命令启动，要么把变量写进 login 环境（`launchctl setenv` 或 LaunchAgent）才能持久。
 - app 版本 1.2.3（Electron 43.8.9），2026-11-18 构建。
+
+---
+
+# 2026-12-14 复发（1.11.1）：间歇性「发不出去 / bot 不动手」，几分钟后自愈
+
+**现象**：用户报「grokbot 又发送不出去命令了」，几分钟后又说「现在好像又好了」——间歇、自愈。
+
+**时间线（Asia/Shanghai，2026-12-14）**
+
+| 时间 | 事件 | 证据 |
+|---|---|---|
+| 10:19–10:21 | 正常：bot 读到本机配置、跑了命令 | 对话记录 |
+| 15:22:42–47 | App **自动更新并重启** | `~/Library/Caches/com.anysphere.sand.ShipIt/ShipIt_stderr.log`「Beginning installation」→「Successfully launched」；`desktop-status.json` startedAtMs |
+| 15:26:38 | 用户在 Clash 托盘**切了节点/模式** | `…/clash-verge-rev/logs/latest.log`「Tray proxy selection synced」 |
+| 15:26:38 / 15:26:43 | 到 api2.cursor.sh 的长连接被 reset | `~/.grokbot/local-exec-daemon.log` `ConnectError (ECONNRESET)`，与托盘同步同一秒 |
+| 15:28:31 | 用户重发任务，bot 只回文字 | 对话记录 + `sand-client-persistence/*.blob` |
+| 15:31–15:33 | 连续 5 次 `network-change` 重连 | daemon 日志 |
+| 15:33→15:41 | bot 卡在「Checking mockups files」，随后自行走掉 | UI 快照 + `local-exec-daemon.json` `inflightCount: 0` |
+
+**结论**
+
+1. 不是账号/额度（`percentUsed 0.52`、`wouldRefuseSend false`）、不是密钥。
+2. 是**长连接被打断**：自动更新重启 + Clash 切节点，都会 reset 到 Cursor 网关（api2.cursor.sh）的 wss/SSE。打断的窗口里发出去的消息会排队/失败，重连好就自愈——与「又好了」一致。
+3. 顺带发现：那一刻右侧「Bot 的电脑」是**休眠中**（VM `grok-bot-vm-529549921`，noVNC）。VM 睡着时电脑类操作会卡/排队，点一下就醒。
+4. `local-exec-daemon`（本机命令通道）当时是健康的：`servingAt` 每秒刷新、`inflightCount 0`——**没有**卡在本机 exec 上，别再往「本机 exec 挂了」方向查。
+
+**判据（下次先看这三样）**
+
+```bash
+# 1) 本机命令通道是否在 serve（servingAt 应该是当前时间，inflightCount 0 表示没卡住）
+cat ~/.grokbot/local-exec-daemon.json
+# 2) 最近的重连/失败原因
+tail -50 ~/.grokbot/local-exec-daemon.log | grep -E "ended|ECONNRESET|network-change"
+# 3) 应用是否刚好自动更新过
+tail -5 ~/Library/Caches/com.anysphere.sand.ShipIt/ShipIt_stderr.log
+```
+
+**处置**
+
+- 立刻恢复：`~/bin/grokbot-restart`（带代理 + `--disable-quic` 重启，见上一节）。
+- 预防：别在会话进行中切 Clash 节点；App 设置里关掉「空闲自动更新」，避免更新重启打断会话。
+- 代理持久化（Dock 启动也带代理）仍未做，方案有 LaunchAgent 或 `launchctl setenv`——会给所有 GUI app 加代理变量，需用户裁决。
