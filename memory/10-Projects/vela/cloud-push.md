@@ -39,3 +39,30 @@ tags: [project, vela, push, rtmp, ffmpeg, douyin]
 - 开播前 17 秒静音（LLM + TTS 首包）、句间 2–5 秒空档。
 - ffmpeg 掉线缺主动健康检查。
 - 并发：2C2G 约 3–4 路；地域仍在马来西亚。
+
+## 2026-12-15 增量（功能 + 音频流修复）
+
+### 音色库 / 试听
+
+- 启动时把 `settings::QWEN_VOICES`（18 个）幂等插入每个用户 `voices`（按 `provider_voice_id` 去重）；新增 `POST /v1/voices/import-qwen`。
+- `preview_voice` 改用 `tts_providers` 里当前选中的引擎（线上 `silent` 适配器合成必空 → 报「合成结果为空」）。
+- 前端试听：点击瞬间在同一 `<audio>` 播静音 WAV 解锁自动播放策略 → 合成完换 src；按钮状态「合成中/播放中/重播」；blob URL 按 voiceId 缓存。Crun 非流式要 5~15s。
+
+### 三项竞品功能（commit `6daab73`）
+
+- **违禁词屏蔽**：`safety.rs`（规则表 + `sanitize`/`hits`），`SessionActor::enqueue` 与 `start_next` 各过滤一次，空文本丢弃。
+- **自动感谢关注**：sidecar `_parseSocialMsg` 解析 `SocialMessage`（action 0/1，忽略分享），去重后 emit `follow`；`live_events.rs` 加 follow 分支 + 8 秒限频；`AssistTemplates.follow`。
+- **定时自动关播**：迁移 `0006_push_stop_at.sql`（`push_jobs.stop_at`）；`duration_minutes` 1~1440 → spawn 定时器到点 `stop_runtime`。限制：只停音频流，客户自己推抖音要手动停。
+
+### HLS 音频播放页 `/play-audio`
+
+- `apps/admin/src/pages/play-audio/index.tsx`：`/play-audio?src=<audio_url>`，hls.js（原生 HLS 兜底），自动播放、断流重连、`&quiet=1`；`.umirc.ts` 加无布局路由。
+- 推流任务行加「播放页」按钮；OBS 用「浏览器源」并勾选「控制音频通过 OBS」；新增 `hls.js@1.6.15`。
+
+### 音频卡顿 / 错乱（已定位并修）
+
+- `forward_audio` 每块 PCM `tokio::spawn` 并发 POST → 乱序；改每 job 一个 mpsc 队列单 worker 顺序 POST（满 1024 块丢弃）。
+- `AudioEvent::Done` 的推进公式两条：先看到 `wait = duration - (synth_elapsed + 1.5s)`，但真正乱序根因是
+  **`runner.py` 的 `_take()` 把剩余 PCM 放回队尾**（`buf.put(rest)`）→ 改 `deque`，只取部分时 `self.buf[0] = chunk[need:]`。
+- 服务端 `Done` 改成自适应：`remaining = max(runner.buffered_ms, 本条音频时长)`，`wait = remaining - (synth_ms + 600ms)`；新增 `push::buffered_ms` 查 runner `/jobs/{id}` 避免缓冲膨胀（曾见 78s）。commit `b937bb1`。
+- **SSH 反向隧道**（Mac → 服务器，LLM 走它）一天断两次导致 502 假静音：已用 launchd `~/bin/vela-tunnel.sh` + `~/Library/LaunchAgents/com.vela.llm-tunnel.plist` KeepAlive 守护。

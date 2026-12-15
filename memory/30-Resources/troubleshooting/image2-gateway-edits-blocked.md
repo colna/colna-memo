@@ -52,3 +52,9 @@ sqlite3 ~/.local/share/opencode/opencode.db \
 ```
 
 部分 part（用户自己上传的文件）的 `filename` 会直接给出原始绝对路径，优先用那个。
+
+## 2026-12-15 补记：`gpt-image-2.6` 在 api.muskapi.cc 只有 JSON 通道
+
+- `image2-gen` 脚本 `--provider api` 分支走 `multipart/form-data` 会被该网关 **502**；直接 `POST /v1/images/generations` 的 JSON 请求可通。
+- AIGC Studio 线上注册表没有 `gpt-image-2.6`（400 未知模型）；`gd.yundu.lol` 才有（见 `aigc-studio-image-gen.md`）。
+- 出 1024×1024 logo 四版、`/images/edits` 并行 5 张 59~112s 都正常。
