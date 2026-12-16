@@ -1,0 +1,35 @@
+---
+title: 小米 MIUI/HyperOS adb install 被拒（INSTALL_FAILED_USER_RESTRICTED）+ Shizuku adb 启动
+date: 2026-12-16
+tags: troubleshooting, android, adb, miui, shizuku, xiaomi
+---
+
+# 小米 adb install 被拒 + Shizuku adb 启动
+
+2026-12-16 在 Xiaomi 14 Ultra（`6bdc90d6` / `24031PN0DC` / `aurora`）装 NRFR Pro / Shizuku 时实测。
+
+## 1. `adb install` 报 `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`
+
+- USB 调试、USB 安装、USB 调试（安全设置）都开了也没用。
+- 原因：MIUI 会弹 `AdbInstallActivity`「USB安装提示 → 正在通过USB安装此应用，是否继续？」**5 秒倒计时，不点自动拒绝**。
+- 修法：后台跑 `adb install`，约 1.5s 后点「继续安装」：
+
+```bash
+adb -s <serial> install app.apk &
+sleep 1.5 && adb -s <serial> shell input tap 415 2906     # 该机型按钮坐标
+wait
+```
+
+- 装包前确认：`adb devices` 为空时先看 USB 配置是否只有充电；手机上开发者选项打开 USB 调试后才识别。
+
+## 2. Shizuku 13.x 用 adb 启动
+
+新版不再用 `/sdcard/Android/data/.../start.sh`；应用内「查看指令」给出的是直接执行 APK 的 native lib：
+
+```bash
+adb shell /data/app/~~<hash>==/moe.shizuku.privileged.api-<hash>==/lib/arm64/libshizuku.so
+```
+
+- 启动后 `shizuku_server` 进程出现，Shizuku 主页显示「正在运行 · 版本 13.x，adb」。
+- **adb 启动的 Shizuku 重启手机后失效**，需重新 adb 启动或改用「无线调试启动」。
+- 授权其他 App（如 NRFR Pro）：打开 App 点「立即授权」，日志见 `Shizuku 授权结果: 已同意`。

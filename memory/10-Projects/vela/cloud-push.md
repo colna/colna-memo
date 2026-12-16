@@ -66,3 +66,38 @@ tags: [project, vela, push, rtmp, ffmpeg, douyin]
   **`runner.py` 的 `_take()` 把剩余 PCM 放回队尾**（`buf.put(rest)`）→ 改 `deque`，只取部分时 `self.buf[0] = chunk[need:]`。
 - 服务端 `Done` 改成自适应：`remaining = max(runner.buffered_ms, 本条音频时长)`，`wait = remaining - (synth_ms + 600ms)`；新增 `push::buffered_ms` 查 runner `/jobs/{id}` 避免缓冲膨胀（曾见 78s）。commit `b937bb1`。
 - **SSH 反向隧道**（Mac → 服务器，LLM 走它）一天断两次导致 502 假静音：已用 launchd `~/bin/vela-tunnel.sh` + `~/Library/LaunchAgents/com.vela.llm-tunnel.plist` KeepAlive 守护。
+
+## 2026-12-16 增量
+
+### 口播衔接与语气
+
+- **语速/语气**：迁移 `0007_push_tone_speed.sql`（`speech_speed` 0.75~1.35、`tone`）；runner ffmpeg `-af atempo=<speed>`，snapshot 返回 `buffered_ms`/`speed`，服务端按语速折算排程。后台加语速下拉（0.8~1.3）+ 语气输入/5 个快捷按钮。commit `8437e5b`。
+- **段间衔接**：`filler_line` prompt 改写为同一场连续说、首句承接上一段、禁开场白/总结，回传 `last_sentence`；`strip_opening_boilerplate` 非首段去掉「家人们，」「大家好…」。
+- **LLM 截断/复读**：`split_script_chunks` 全文切段 + `ScriptSegments` 会话级轮换（成功才 advance）；`complete_tts_text` 裁掉最后句末标点后的残尾/补「。」（用于 filler_line 与 reply_line）。maxOutputTokens 768→1024。
+- **语气稳定**：`call_aichat_with_temperature`，有语气/上文用 0.6（原 0.8 漂移）；未填语气默认锚点「亲切自然、平稳热情…」。commit 已 push。
+- **长文本降本**：filler prompt 100~150 字 → 200~260 字（4~6 句），单条音频 ~48s，TTS 调用降约 40%。
+
+### 故障：一次 TTS 失败后整个会话永久静音
+
+- `AudioEvent::Error` 分支只 `current=None; start_next()`，**漏消费 `pending_filler`**；`maybe_auto_fill` 见 `pending_filler.is_some()` 就 return → 再也不会补词。
+- 修法：抽 `advance_after_current()`（有 pending_filler 先 enqueue，否则 start_next），`playback_ended` 与 `Error` 都走它；Assist 模式 TTS 失败自动重试 1 次。
+
+### 评论回复提速与带昵称
+
+- 云推流下 `kind=="reply"` 为 urgent：中止当前合成、当前条标 skipped、发 `PlaybackControl::StopCurrent`、`push::flush_audio` 清 runner 缓冲、`queue.push_front` 立即播。
+- 新增 `push::flush_audio`（`POST /jobs/{id}/flush`）与 runner `Job.flush()`；sidecar `BATCH_INTERVAL` 1.2s→0.5s。
+- `reply_line` prompt 要求开头称呼观众昵称（25~60 字），`address_nickname()` 兜底强制拼昵称。
+- 实测注入 chat → 4.4s 音频就绪（加 HLS 切片 <10s）。注意：评论回复是入队串行，不插队时要等当前 30~50s 口播播完。
+- **真实弹幕未验证**：sidecar 连上 WebSocket 但 50~70s 探针只收到 stats/rank 类消息、房间 0 在线观众，无 chat；18:13 是注入事件测的。已加诊断日志（sidecar `[douyin] emit/reported`、`live_events.rs` 跳过原因），待用户开播后评论一次看日志判断。
+
+### 其他
+
+- 云推流任务表按钮排版：地址 + 「复制」「播放页」同一行（HStack，地址 `flex:1;minWidth:0;wordBreak:break-all`，按钮 `flexShrink:0`）。
+- **线上 SSH**：用 `~/.ssh/onia_deploy`（root@47.250.210.196，22/2222）而非默认 id_rsa；大二进制过 2222 用 `gzip -c | ssh ... 'gunzip > f'` + sha256 校验，scp 15MB 要 ~3 分钟且易断。
+- 服务名是 `push` 不是 `vela-push`（`docker compose restart vela-server push douyin`）。
+
+### vela.makeup 域名与站点
+
+- `vela.makeup` 注册（阿里云 HiChina 2026-12-16 08:54），已加 4 条 A 记录（@/www/admin/api → 47.250.210.196），但 RDAP `serverHold + clientHold`（实名认证前不解析）。
+- Caddyfile 增 `vela.makeup, www.vela.makeup`（web）/ `api.`（反代）/ `admin.`（admin + /audio + /v1）三块，保留 onia.asia；`VELA_ADMIN_ORIGIN`/`VELA_WEB_ORIGIN` 未切（audio_url 仍 admin.onia.asia）。
+- 官网重构为深色科技风、中/EN 切换（localStorage 记得）；icon 统一 `vela-icon-2d-black.png`（favicon/ico/apple-touch/admin logo）。

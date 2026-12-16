@@ -238,3 +238,30 @@ tags: project, rust, knowledge-base, zvec, embedding, mcp, para
 - **回退**：`git revert 4708c03`（或把两步还原成单条 `pull --rebase --autostash`）后 `cargo build`。
 - **约束**：分支名 `main` 硬编码在 `:153/:167` 两处，换分支的仓库要同步改；全程**不动 `git config`**（`remote.origin.fetch` 仍是通配）。
 - **同日沉淀的其它 sync 判据**（都在 `30-Resources/troubleshooting/colna-sync.md`，此处只留索引）：SSH 443 TLS 被重置 → `Permission denied (publickey)` 是假象（`5c14e3d`）；`main` 有 ruleset `main-owner-only-direct-push`、直推靠 owner bypass、禁强推（`08a2c39`）；`fatal error in commit_refs_rules` 属可重试瞬时错误（`3bd42d9`）；被锁拦下的 `index` 是**零写入**、验收判据看 `.colna/state.json` 逐文件 sha 而非 `✅ 无变化`，检索 top-1 常是无关旧文固定 `0.7000`（`d78f8e9`、`51f5989`）。
+
+## 2026-12-16 新设备安装与 OpenCode MCP 接入
+
+- 克隆（SSH `git@github.com:colna/colna-memo.git`）→ `cargo build --release` → 全量索引 → OpenCode MCP 接入。
+- **cargo 卡 `Updating crates.io index`**：连 Fastly IPv6 超时，加 rsproxy 镜像：
+
+```bash
+cargo --config 'source.crates-io.replace-with="rsproxy-sparse"' \
+      --config 'source.rsproxy-sparse.registry="sparse+https://rsproxy.cn/index/"' \
+      build --release
+```
+
+  zvec-rust git 依赖子模块首次约 855MB。
+- **首次全量索引**：`multilingual-e5-base` 下到根目录 `.fastembed_cache`（1.1GB）；460 md / 7,915 块 CPU 全量嵌入约 40 分钟有效计算；产出 `.colna/index.zvec`、`state.json`、`embed.cache`（24.5MB）。
+- **OpenCode V2 MCP 配置**（`~/.config/opencode/opencode.json`）：
+
+```json
+"mcp": { "servers": { "colna-memo": {
+  "type": "local",
+  "command": ["/Users/colna/WORK/colna-memo/colna", "--root", "/Users/colna/WORK/colna-memo", "mcp"],
+  "cwd": "/Users/colna/WORK/colna-memo",
+  "protocol": "legacy"
+}}}
+```
+
+  `protocol: "legacy"`（colna MCP 是 2024-11-05 协议），`opencode mcp list` → connected；13 个 `colna-memo` 工具注册（kb_search / kb_get / kb_context / kb_put / kb_append / kb_update / kb_archive / kb_task_* / kb_work_list / kb_skill_search）。
+- **HTTPS push 无凭据 → remote 换 SSH**；端口 22 偶发 `Connection closed`：`GIT_SSH_COMMAND="ssh -p 443 -o HostName=ssh.github.com"`。

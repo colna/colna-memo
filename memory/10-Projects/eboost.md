@@ -5,10 +5,10 @@ updated: 2026-12-15
 tags: [project, flutter, ios, eboost, earning-boost]
 ---
 
-# EBoost（原 earning-boost）
+# FlairFolk（原 EBoost / earning-boost）
 
 - 仓库：`/Users/colna/WORK/eboost`（2026-12-15 由 `earning-boost` 改名）；Flutter，主要 iOS；技术方案见 [earning-boost-tech.md](earning-boost-tech.md)。
-- App 显示名 **EBoost**；Logo 用 `~/Pictures/Luka- 物料/opencode-image2/boost-logo-01.png`（粉底白 B+上箭头，1024 无 alpha），AppIcon / 官网 / 登录页统一。
+- App 显示名 **FlairFolk**（2026-12-16 由 EBoost 更名；EBoost 为 12-15 中由 Boost 更名；仓库目录仍 `eboost`，内部类名/文件名不变）；Logo 用 `~/Pictures/Luka- 物料/opencode-image2/boost-logo-01.png`（粉底白 B+上箭头，1024 无 alpha），AppIcon / 官网 / 登录页统一。
 - 相似度目标（与 earningapp-flutter 代码）：60 行块 2.19%→0.10%、token 50-gram 0%。
 
 ## 域名 / 环境
@@ -49,3 +49,10 @@ tags: [project, flutter, ios, eboost, earning-boost]
 - 上架：隐私/条款公开 URL 未上线（先配 earnx9.com DNS）；市场图 6 张方案未出图；提审前 14 项待办；APNs 改 production。
 - 真机：`com.rpc.bundle.app` 需 `SN92P56GFG` 团队证书/profile 才能签真机包；TikTok OAuth 回跳与 EarningAPP 抢 scheme 需后端加专属 scheme。
 - 后端 `/pool/feed` 的 `coverUrl == videoUrl` 老问题客户端已兜底，最好后端改真封面。
+
+## 2026-12-16 更新
+
+- **更名 FlairFolk**：App（Info.plist CFBundleDisplayName / MaterialApp.title / 登录页 / legal / withdraw / tiktok_connect_sheet / pubspec description / 测试）与官网 8 页 + app.js + styles.css 全部 EBoost/Boost → FlairFolk；`docs/legal/*` 同步，清单文件改名 `app-function-checklist-flairfolk.html`；飞书《FlairFolk 提审物料》(docx `RHVdgTboqoxR4VxuNNTcUgShnic`, revision 62) 33 处同步改名，TikTok 回跳 scheme 记为实际使用的 `earningapp://tiktok/return`。
+- **iOS 移除 Google 登录**：删 `google_sign_in` 依赖、`_google()`/clientId、登录页 Google 按钮与 `_GoogleMark`；`SocialProvider` 只留 `apple`；保留 `GoogleService-Info.plist`（FCM 用）。`flutter test` 205 passed。苹果登录仍需真机/模拟器授权实测（未在无头模拟器点过）。
+- **Apple 登录测试环境 entitlement**：bundle `com.rpc.bundle.app` 属团队 `SN92P56GFG` 本机无证书，模拟器构建 entitlements 被清空导致 Apple 登录失效；在 `project.pbxproj` Runner target 三个配置加 `DEVELOPMENT_TEAM[sdk=iphonesimulator*] = 3X82JR7X5X;`（保留 device 的 `SN92P56GFG`），模拟器产物 `__entitlements` 含 applesignin/aps-environment。真机仍只能退回 `com.earnx7.earningBoost`（Team `3X82JR7X5X`）签。
+- **官网**：TikTok 回跳/提审状态说明更新；公开 URL 仍待部署（earnx9.com DNS）。
