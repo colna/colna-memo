@@ -22,4 +22,4 @@ tags: [flutter, ios, camera, iphone17, avfoundation]
 5. `lockCaptureOrientation(DeviceOrientation.portraitUp)` 可保留（现在相对默认值计算后得到正确角度）。
 
 ## 验证
-- `flutter build ios --simulator --debug` 过 Swift 编译；真机 Release 包装 ATang 实测预览/录制正向。
+- `flutter build ios --simulator --debug` 过 Swift 编译；真机 Release 包已装 ATang（预览/录制正向待真机目视确认）。
