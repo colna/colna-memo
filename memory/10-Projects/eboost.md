@@ -56,3 +56,12 @@ tags: [project, flutter, ios, eboost, earning-boost]
 - **iOS 移除 Google 登录**：删 `google_sign_in` 依赖、`_google()`/clientId、登录页 Google 按钮与 `_GoogleMark`；`SocialProvider` 只留 `apple`；保留 `GoogleService-Info.plist`（FCM 用）。`flutter test` 205 passed。苹果登录仍需真机/模拟器授权实测（未在无头模拟器点过）。
 - **Apple 登录测试环境 entitlement**：bundle `com.rpc.bundle.app` 属团队 `SN92P56GFG` 本机无证书，模拟器构建 entitlements 被清空导致 Apple 登录失效；在 `project.pbxproj` Runner target 三个配置加 `DEVELOPMENT_TEAM[sdk=iphonesimulator*] = 3X82JR7X5X;`（保留 device 的 `SN92P56GFG`），模拟器产物 `__entitlements` 含 applesignin/aps-environment。真机仍只能退回 `com.earnx7.earningBoost`（Team `3X82JR7X5X`）签。
 - **官网**：TikTok 回跳/提审状态说明更新；公开 URL 仍待部署（earnx9.com DNS）。
+
+## 2026-12-17 / 18 更新
+
+- **仓库**：目录现为 `/Users/colna/WORK/flairfolk`；已初始化 git 并推到 GitLab `https://gitlab.sitinai.com/e-commerce/flairfolk.git`（`260d275 feat: initial import…`，后续 `0c2f4d6` 含 avatar/预热/域名等，未 push）。`design/gen_mockup.py` 含网关 key 已 `.git/info/exclude` 不入库。
+- **API 域名切 flairfolk.com**：dev `https://api-test.flairfolk.com`，prod `https://api.flairfolk.com`，`API_ORIGIN` 可覆盖；README/ARCHITECTURE/TASKS/website 同步。**当时 DNS 尚未配置**（旧 api.earnx9.com 仍 200）；部署前需配 DNS/反代。
+- **AI 数字人（AI Avatar）**：从 earningapp-flutter 重写迁移（`features/avatar/*`、`digital_avatar.dart`、契约 5 接口 + 预签名 OSS 直传）；`camera` + `mediapipe_vision`（`EXCLUDED_ARCHS[sdk=iphonesimulator*]=i386 x86_64` 必须写在 `Debug/Release.xcconfig`，xcconfig 不能写 `#` 注释）；Me 的 AI TOOLS 入口、Post 前 `ensureAvatarReadyForCreate` 门禁；录制去镜像 + 压缩到 ≤10MB（`flairfolk/media` MethodChannel + Swift H.264/AAC 按码率递减重试）；法律条款已写入 face 生成相关。
+- **相机旋转修复**：iPhone 17 前置横置根因是 `camera_avfoundation` 0.11.1 硬编码 portrait=90°（上游 PR 未发版）→ `third_party/camera_avfoundation` 本地副本 + dependency_overrides 改按连接原生 `videoRotationAngle`；前置不再镜像。见 `30-Resources/troubleshooting/iphone17-front-camera-rotation-flutter.md`。
+- **Feed**：登录/注册阶段匿名预热首屏前 10 条视频（`feed_prewarm.dart`）；磁盘预下载队列自动补满 10（`kFeedDiskPrefetchCount`）；进搜索页暂停视频/停下载、返回续播（`app_route_observer.dart` + `RouteAware`）。
+- **其他**：Shop 头部去除结果数；iOS 移除 Google 登录（已在 12-16 记）；bundle 仍 `com.rpc.bundle.app`，真机仍退回 `com.earnx7.earningBoost` + Team `3X82JR7X5X` 重签；verify：`flutter test` 232 passed。

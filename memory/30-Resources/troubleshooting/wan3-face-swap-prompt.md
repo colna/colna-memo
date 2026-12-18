@@ -80,3 +80,16 @@ Wan 3.0 是**生成式重绘**，不保证逐帧锁定原片。要严格「只�
 - **局部改色 / 去道具写清保留结构**：耳坠只改颜色时写「形状数量不变、只改颜色为宝蓝」；去白色伞把写「彻底消失、握伞手改为自然松弛下垂」→ 伞把消失（手可能仍略呈空握，可接受）。
 - **参考图数量**：6 脸（含 smile）+ 商品图 ≤10；镜像电梯间等单镜头构图偏移/倾斜要在 prompt 写「保留倾斜构图与原节奏」。
 - **模型表**：`video-gen` 已同步 HappyWan 全套（`happywan-{t2v,i2v,r2v}-aliyun` / `happywan-prime-*-aliyun`，2–45s、r2v 图≤50 视频≤10 音频≤10、不支持 negativePrompt，页面标 internalOnly）。
+
+## 2026-12-17 / 18 补充（HappyWan 无负面词写法、手臂结构、服装时间线、去纹身反作用）
+
+- **HappyWan 没有 negativePrompt**：禁止项只能写进正文，且在 prompt **最顶部加「最高优先级 · 先读这一段」**（约 5~6 条），否则正文里的时间线/禁止项经常被忽略（实测自拍段仍穿白罩衫 + 蓝肩带）。
+- **多段服装用「服装时间线」逐秒写死**：如「0–4.9s 白罩衫 + 黑比基尼 / 5.1–9.0s 只有黑比基尼」，并写负面词（HappyWan 写正文）`自拍段出现罩衫、蓝色肩带、蓝紫带子`。
+- **多人性动作要写「人体结构」段**：自拍抬手枕脑后场景出现「悬空肩膀/断臂」→ 单列【手臂与人体结构（最高优先级）】写「肩→上臂→肘→前臂→手完整连续」，负面词加 悬空肩膀、断臂、半截手臂、残肢、腋下断层、多余肢体。Wan 一次修好；HappyWan 手臂能修但会出新问题。
+- **去纹身别只堆在「手臂干净」上**：把去纹身写第一优先且多轮强调「手臂干净」→ 模型把露肩袖套改成**黑色长袖把手臂包住**（纹身自然不露，但服装退步）。要写「抹除纹身、保留原片袖套款式/露肩」并把服装约束放在同等优先级。
+- **局部细节（指甲/手链/戒指）靠负面词压不住**：长甲片反复出现，需在 prompt 顶部标最高优先级 + 负面词双写，并接受可能需要换素材/后期。
+- **模型选择规律**：动作/场景/构图对齐优先选 Wan 3.0；HappyWan 对「顶部最高优先级 + 时间线」响应更稳但配色/发色偏、偶尔多段落、无音轨。
+- **按帧裁剪**：`-t` + `-c:v copy` 会因关键帧多裁 1~3 帧；要精确到帧用 `-frames:v N -c:v copy -c:a aac -af apad -shortest`（24fps 原 361 帧，去 0.1/0.2/0.3/0.4/0.5s 分别 359/356/354/351/349 帧）。
+- **大视频上传坑**：`/api/uploads` 传大文件易 500/408 → 用 `/api/uploads/sign` 拿 OSS 预签名 PUT 直传，把 `publicUrl` 传给 `gen_video.py --image/--video`（透传 URL 不再上传）。
+- **抖音商品图（无 URL 的商品口令）**：headless Chrome + iPhone UA 打开 `https://www.douyin.com/search/<完整商品标题>`，从 SSR HTML 的 `horizontal_data.card_data.product_info` 拿 `gid` → 真实 Chrome 打开 `https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=<gid>&origin_type=604`（headless 会被安全风险页拦）→ 取 `.head-figure .swiper-slide` 背景图，把 `~tplv-...-resize_q:1080:1080:q90.webp` 换成 `~tplv-...-resize:0:0:q90.jpeg` 得原图。
+- **用户给的多轮任务中要求停跑**：AIGC 无取消接口（`/api/generations/[id]` 只有 GET），只能 kill 本地轮询脚本并丢弃结果。

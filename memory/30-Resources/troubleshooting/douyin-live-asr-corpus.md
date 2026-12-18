@@ -1,0 +1,29 @@
+---
+title: 抖音直播间口播监听 + Qwen3-ASR 转写做语料
+date: 2026-12-17
+tags: troubleshooting, douyin, live, asr, qwen, corpus, vela
+---
+
+# 抖音直播间口播监听 + ASR 转写
+
+2026-12-17 监听 11 个直播间 30 分钟（10 个在播）给 Vela 做口播语料。
+
+## 链路
+
+1. `live.douyin.com/webcast/room/web/enter/` 拿房间信息与 flv 拉流地址（`live.douyin.com/<room>` 页里 roomId 可能是另一串，按接口返回为准）。
+2. `ffmpeg` 拉流 → PCM 16k；每 16s 切片。
+3. 百炼 **Qwen3-ASR-Flash** 转写：`/services/aigc/multimodal-generation/generation`（用 Vela 的百炼 API key）。
+4. 断流 15s 自动重连；结果写 `results_<rid>.jsonl`。
+5. LLM（qwen-plus）批量标注：内容类型（商品推销/价格促销/欢迎问候/感谢致谢/互动引导/福利活动/售后说明/闲聊）、语气、话术角色、CTA；numpy 算语速（字/分）、F0、RMS、发声占比、停顿占比、句长。
+
+## 坑
+
+- **百炼账号欠费（Arrearage）** 时标注失败 → 用关键词规则兜底并标注说明。
+- `DEEPSEEK_API_KEY` 在 `.env` 里可能已失效（401 invalid），别再指向它。
+- 百炼**兼容模式** chat 接口是 `https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions`；业务空间专属 maas 域名没有 `chat/completions`。
+- 弹幕流里昵称多为打码形式（`s***`）。
+
+## 产出
+
+- `vela/live-transcripts/douyin-live-20261217-2252.md` + `structured.json`。
+- 语料结论：语速中位 319 字/分（P10~P90 255~386）、句长中位 24 字；商品推销 49%、价格促销 28%；CTA 41%；高频词 来/我们/咱们/姐妹们/是不是/抓紧/宝贝们/对不对/感谢/家人们。

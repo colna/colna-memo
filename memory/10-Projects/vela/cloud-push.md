@@ -101,3 +101,34 @@ tags: [project, vela, push, rtmp, ffmpeg, douyin]
 - `vela.makeup` 注册（阿里云 HiChina 2026-12-16 08:54），已加 4 条 A 记录（@/www/admin/api → 47.250.210.196），但 RDAP `serverHold + clientHold`（实名认证前不解析）。
 - Caddyfile 增 `vela.makeup, www.vela.makeup`（web）/ `api.`（反代）/ `admin.`（admin + /audio + /v1）三块，保留 onia.asia；`VELA_ADMIN_ORIGIN`/`VELA_WEB_ORIGIN` 未切（audio_url 仍 admin.onia.asia）。
 - 官网重构为深色科技风、中/EN 切换（localStorage 记得）；icon 统一 `vela-icon-2d-black.png`（favicon/ico/apple-touch/admin logo）。
+
+## 2026-12-17 / 18 增量
+
+### 产品/前端大改
+
+- **拆成两个站**：原 `apps/admin`（Umi+Astryx 控制台）更名 `apps/console`（`@vela/console`，`console.vela.makeup`，用户控制台）；新建 `apps/admin`（Vite+React 19+antd 6，`admin.vela.makeup`，内部状态看板，账号密码走 `/v1/internal-admin/login`，token 存内存 12h，账号来自 `VELA_INTERNAL_ADMIN_USERNAME/PASSWORD`）。`admin.vela.makeup` 一度被改成白页保留，后由新 admin 接管；Caddy 挂载 `/srv/console` + `/srv/internal-admin`。
+- **UI 仿 Crun 风格**：白底/Poppins/蓝 `#2563eb`/236px 白色侧栏；登录页双栏；console 页面去模型名/供应商名（「阿里云语音合成」→「云端语音合成」，不显示 qwen/deepseek）；侧边栏「账号管理」→「直播间管理」；设置页整页移除；「话术本」下线由独立「脚本管理」页（`broadcast_scripts` 表，migration 0012；`douyin_accounts.script_id`、`push_jobs.script_id`）取代。
+- **共享组件**：新增 `packages/ui`（`@vela/ui`，基于 antd 6.7.4 封装原 Astryx API：Theme/Button/Card/Table/Banner/Badge/Input/Selector/Switch/Dialog/HStack/VStack 等）；console 与 admin 用，官网 `apps/web` 仍 Astryx。表格 `scroll={{x:'max-content'}}` + 操作列 `fixed:right`，单元格 `white-space:nowrap`，sticky 列背景 `#fff`（否则滚动透底）。
+- **公告**：migration 0015 `announcements`；console 顶部 sticky 公告条从右向左 marquee（70px/s、两端渐隐 mask）；admin 公告管理 tab。
+- **Google OAuth 登录**：`/v1/auth/providers`、`/v1/auth/google/start|callback`，migration 0009（`users.password_hash` 可空、`google_sub` 唯一、`oauth_states`）；按 `google_sub`/邮箱关联或创建用户；`VELA_CONSOLE_ORIGIN` 做重跳；Google Cloud OAuth Web 客户端 `Vela Console` 回调 `https://console.vela.makeup/v1/auth/google/callback`。`VELA_ALLOW_REGISTER=false` 时新用户仍拒。
+- **邮箱验证码注册**：阿里云 DirectMail（域名 vela.makeup DKIM/SPF/DMARC/MX 验证，发信 `noreply@vela.makeup`），后端 `mail.rs` 手写 SMTP（465），`POST /v1/auth/send-code`（6 位码 10 分钟、60s 限频、24h 20 次），migration 0008。**踩坑**：邮件头缺 `Date`/`Message-ID` 易被判垃圾 → 补上；投递明明 SendOk 但收不到时查对方垃圾箱。
+- **Android 壳应用 `apps/mobile`**（Flutter，仅 Android，iOS 目录已删）：登录控制台账号 → 推流任务列表/手动粘贴 m3u8 → just_audio + just_audio_background 后台/锁屏播放、3s 重连、`allowAudioPlaybackCapture=true`。
+- **口播语料与 prompt**：监听 11 个抖音直播间 30 分钟用 Qwen3-ASR-Flash 转写（`live-transcripts/douyin-live-20261217-2252.md`），据语料统一优化所有 prompt（15~30 字短句、口语连接词等）；欢迎/感谢/报时改 AI（失败回落模板）；`polish-tone` / `polish-script` AI 润色（**曾短暂扣积分后按要求撤销**）；migration 0014 `usage_records.session_id` 按一次推流/场次聚合。
+
+### 排程与评论回复（A 方案）
+
+- 评论回复不再打断整段口播：`split_spoken_sentences`（单句 ≤24 字 ≈4~6s），脚本行也按短句拆 play_item；`PUSH_SYNTH_RESERVE_MS` 25s→3s；Done 后按执行器队列片段精确推进（`push_wait_for_advance`），一次只预取一句；`enqueue_reply` 只丢执行器未播预取句、保留当前句，回复按句排到队首；push 转发带 `x-item-id` 分段；runner 按 item_id 分段缓冲 + `/drop-pending`（`/flush` 已移除）。
+- 房间号可选：不填跳过弹幕采集（`LiveHandle{adapter:"none"}`）；migration 0011 `push_jobs.account_id` 可空 + 前端「链接直播间」开关（关时用补充说明做素材）。
+- **音色试听预生成缓存**：migration 0013 `voice_previews`（key `pv:<provider_voice_id 小写>` / `id:<uuid>`）；启动/导入时串行 1.2s 间隔预生成 + 429 退避；`preview_voice` 命中即返回 WAV（`max-age=86400`）。线上 107 个去重音色 89 个预生成成功，18 个旧标识返回 400 不可用。按钮「试听」→「播放」。
+
+### 积分 / 内部看板 / 阿里云账单
+
+- migration 0010 `points_system`（user_points / recharges / usage_records / upstream_keys）；`vela-tts::TtsMetrics` 记 tokens；`QwenTts` 改为上游 Key 池（轮询 + 401/429/5xx 冷却 60s 切换）；`push::create_job` 余额 ≤0 拒；控制台「积分与用量」页。
+- admin 多页：概况 / 推流看板 / 积分设置 / 订单 / Token 池 / 公告 / 阿里云账单；`/v1/internal-admin/push-jobs`、`/orders`、`/usage-stats`（`from/to` 北京时间、今日按小时折线）；**`aliyun-usage`**：自实现 ACS3-HMAC-SHA256 签名调用 ModelStudio `GetBillingOverview`/`GetBillingTrend` + BSS `QueryAccountBalance`，`groupBy` 须 JSON 数组 `[{"code":"BASE_MODEL"}]`、`timePeriod` 须 JSON；RAM 需 `AliyunBSSReadOnlyAccess`。阿里云按量付费 **T+1 出账**，当天消耗不会立刻改余额。
+- 删 `apps/script-agent`、`VolcengineTts`、`CrunTts`（生产只走 aichat + QwenTts）；管理页脚本模板已下线（`script-agents` 等旧能力保留接口）。
+
+### 故障：云推流「运行中」但没声音（LLM 走 Mac 隧道断）
+
+- 任务 `cb1e8fde` 16:23 启动 16:25 已 stopped，`play_items` 0 条、无 TTS 合成日志 → HLS 全静音。
+- 根因：`vela-aichat` 期间所有 `/api/generate` 502；`nacn.presence0.com` 经 Mac 反向隧道（17897→Clash 7897）全部 reset；Mac `/tmp/vela-tunnel.log` 连续 `connect to host 47.250.210.196 port 2222: Operation timed out`。隧道恢复后正常。
+- 待改进：LLM 依赖 Mac 隧道太脆弱；LLM 失败时任务仍显示运行中且 `last_error` 为空，用户得不到静音原因。

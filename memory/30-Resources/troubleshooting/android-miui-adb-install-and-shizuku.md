@@ -33,3 +33,13 @@ adb shell /data/app/~~<hash>==/moe.shizuku.privileged.api-<hash>==/lib/arm64/lib
 - 启动后 `shizuku_server` 进程出现，Shizuku 主页显示「正在运行 · 版本 13.x，adb」。
 - **adb 启动的 Shizuku 重启手机后失效**，需重新 adb 启动或改用「无线调试启动」。
 - 授权其他 App（如 NRFR Pro）：打开 App 点「立即授权」，日志见 `Shizuku 授权结果: 已同意`。
+
+## 3. NRFR PRO 伪装/还原与 Shizuku 被卸载后的恢复（2026-12-18）
+
+- **还原伪装**：NRFR PRO 点「还原」→ 日志 `NRFR PRO 还原成功 (4/4 层, iso=cn, ...)`，回读 SIM 1 = CN / China Unicom / 46001。SIM 2 是真实美国 T-Mobile（310240），不受影响。
+- **Shizuku 被卸载后**（`pm list packages` 无 `moe.shizuku.privileged.api`，NRFR 显示「未检测到 Shizuku / Root 权限」）：
+  1. `adb install` 本地 `shizuku.apk`（如 `/tmp/nrfr/shizuku.apk`，13.5）。
+  2. `adb shell /data/app/~~<hash>==/moe.shizuku.privileged.api-<hash>==/lib/arm64/libshizuku.so` 启 server。
+  3. 回 NRFR 点「启动服务」完成授权，界面恢复「Shizuku 提权通道正常」。
+  4. 点「立即应用掩埋」→ 日志 `NRFR PRO 执行成功 (4/4 层, ..., score=5/6)`。
+- 脚本/后续操作别擅自重装；先 `adb shell pm list packages | grep shizuku` 确认状态。

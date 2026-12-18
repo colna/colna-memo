@@ -65,3 +65,10 @@ curl -s --noproxy '*' -o /dev/null -w '%{http_code}\n' --max-time 10 https://www
 ```
 
 实测：google `204`、youtube `200`、baidu `200`；日志出现 `--> www.google.com:443 match DomainKeyword(google)`。
+
+## 2026-12-17 补充：Clash Verge TUN 与飞连 CorpLink TUN 同时运行 → 「不连 VPN 用不了」
+
+- 现象：电脑网络异常、Clash 服务连续 restart 11 次，日志刷 `TUN Error: Auto detect interface ... get empty name / failed`、`DIRECT ... interface not found`。
+- 排查：`ifconfig utun*` / `route -n get default` / `scutil --dns` 发现两个隧道组件同时建 utun：Clash Verge（mihomo TUN，utun4 198.18.0.1/30）与飞连 CorpLink（系统扩展，utun4/5 全隧道）。Wi-Fi en0 正常，DNS 手动 114.114.114.114。
+- 结论：两者 TUN 冲突或 Wi-Fi 瞬断导致 Clash TUN 起不来；断开飞连后路由恢复正常（国内站可访问，Google/ChatGPT 不通是因为 Clash 的 TUN/系统代理都关了，属预期）。飞连约 1.5 分钟后会自动重连。
+- 长期注意：同一时刻只保留一个 TUN 型 VPN；要代理时检查 Clash Verge 的 TUN / 系统代理确实处于开启。

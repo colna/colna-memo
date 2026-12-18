@@ -28,3 +28,9 @@ tags: troubleshooting, video, rife, real-esrgan, coreml, mlx, video-enhance
 - 剪掉开头 1s 但音乐从头播：`ffmpeg -ss 1 -i F -i F -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -t <video_dur>`（视频流 copy，帧数减 1s）。
 - 横屏转竖屏用户确认「直接旋转」而非裁切：`-vf "transpose=1"`（顺时针 90°）。
 - 横屏裁 9:16 封面：抽多帧对比选稳定正脸时刻，`crop=<w>:<h>:<x>:<y>,scale=1080:1920:flags=lanczos`。
+
+## 2026-12-17 补充实测
+
+- **只超分不补帧**（24fps 视频出纯 4K）：`upscale_video.py --model x2plus` 直接跑 354 帧 24fps 约 822s（13.7 分钟），2160×3840 / 24fps / 75MB，音频 md5 不变。
+- **先补帧再超分**（24fps→60fps→4K）：补帧 883 帧约 585s（~10 分钟）+ 超分约 2054s（34 分钟）；`upscale_video.py` 内部 ffmpeg `-shortest` 会按音频长度收口，输出帧可能比输入少 5 帧（~0.08s），需对齐时留意。
+- **去音轨**：`ffmpeg -i in.mp4 -map 0:v:0 -c:v copy -an -movflags +faststart out.mp4`（视频流零重编码）。
