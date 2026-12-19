@@ -28,3 +28,10 @@ tags: troubleshooting, aliyun, billing, directmail, smtp, vela
 - **投递查证**：控制台「发送详情」数据源是内部接口 `/directmail/operator/listStatisticsDetail.json`（需浏览器主账号会话）；Status=0 / SendOk / `250 Send Mail OK` 表示已交付对方 MX，收不到多半在对方垃圾箱（如 presence.email 指向飞书邮箱）。
 - **邮件头缺 `Date` 和 `Message-ID` 容易被判垃圾/隔离** → 手写 SMTP 要补上。
 - 验证码策略：6 位、10 分钟有效、60s 限频、24h 20 次、已注册邮箱拒绝。
+
+## 2026-12-19 补充：为什么「有 token 消耗但阿里云余额没变」
+
+- 不是计费 bug。阿里云百炼有**新人免费额度**：首次开通自动给每个模型约 100 万 Token、90 天有效，仅华北2（北京）生效（Vela 业务空间 `ws-l19u0hxxay0zreuq` 就在 cn-beijing）。12-18 约 371k token 在免费额度内 → 应付 0。
+- 另外按量付费是「**预占 + 月结**」，次月初出最终账单；BSS `QueryBillOverview` 当天查不到扣费行、`QueryInstanceBill` 的「百聆语音模型」当日 0 条属正常。
+- 核对方法：百炼控制台「免费额度」页看余量；BSS `QueryBillOverview` / `QueryInstanceBill` 按产品维度查不到就别当漏记，先看免费额度是否覆盖。
+- 自己系统内的积分（`user_points.balance`）是另一套账，会实时扣；两者别混。

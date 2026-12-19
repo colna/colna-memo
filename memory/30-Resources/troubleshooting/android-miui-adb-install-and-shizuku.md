@@ -43,3 +43,10 @@ adb shell /data/app/~~<hash>==/moe.shizuku.privileged.api-<hash>==/lib/arm64/lib
   3. 回 NRFR 点「启动服务」完成授权，界面恢复「Shizuku 提权通道正常」。
   4. 点「立即应用掩埋」→ 日志 `NRFR PRO 执行成功 (4/4 层, ..., score=5/6)`。
 - 脚本/后续操作别擅自重装；先 `adb shell pm list packages | grep shizuku` 确认状态。
+
+## 4. 掩埋美国 SIM（2026-12-19）
+
+- 手机重启后 Shizuku 常掉：`adb install` 重装 `/tmp/nrfr/shizuku.apk`（首次 `AdbInstallActivity` 弹窗可能被取消，重试并点「继续安装」），再 `libshizuku.so` 启 server。
+- NRFR PRO v2.5.1：启动时若有 v3.0.0（SIM Air）更新提示，跳过即可；目标从 Japan 改为 **美国 US / T-Mobile / 310260** → 「立即应用掩埋」→ 日志 `NRFR PRO 执行成功 (4/4 层, ..., score=5/6)`。
+- 回读：`us / T-Mobile / 310260`。
+- 手机横屏时按钮坐标会变，临时锁竖屏操作完再恢复自动旋转。

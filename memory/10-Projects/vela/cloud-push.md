@@ -132,3 +132,8 @@ tags: [project, vela, push, rtmp, ffmpeg, douyin]
 - 任务 `cb1e8fde` 16:23 启动 16:25 已 stopped，`play_items` 0 条、无 TTS 合成日志 → HLS 全静音。
 - 根因：`vela-aichat` 期间所有 `/api/generate` 502；`nacn.presence0.com` 经 Mac 反向隧道（17897→Clash 7897）全部 reset；Mac `/tmp/vela-tunnel.log` 连续 `connect to host 47.250.210.196 port 2222: Operation timed out`。隧道恢复后正常。
 - 待改进：LLM 依赖 Mac 隧道太脆弱；LLM 失败时任务仍显示运行中且 `last_error` 为空，用户得不到静音原因。
+
+## 2026-12-19 / 20 增量
+
+- **阿里云账单余额不变**：不是 bug，免费额度（~100 万 token / 90 天）+ 按量付费预占月结，详见 `30-Resources/troubleshooting/aliyun-billing-api-and-directmail.md`。
+- **admin 用量页加金额**：`fmtYuan(pointsCost, perYuan)` 按 `points_per_yuan` 折算；顶部统计卡、今日小时图 tooltip、每日用量条、Key 表（今日/累计）、按类型/按用户表都带 ¥；`usage-stats` 的 `key_rows` 增 `today_points_cost`。「阿里云官方账单与账户余额」块移到「今日用量」之前。二进制 sha256 `a67994c8…` 上线。
