@@ -50,3 +50,8 @@ adb shell /data/app/~~<hash>==/moe.shizuku.privileged.api-<hash>==/lib/arm64/lib
 - NRFR PRO v2.5.1：启动时若有 v3.0.0（SIM Air）更新提示，跳过即可；目标从 Japan 改为 **美国 US / T-Mobile / 310260** → 「立即应用掩埋」→ 日志 `NRFR PRO 执行成功 (4/4 层, ..., score=5/6)`。
 - 回读：`us / T-Mobile / 310260`。
 - 手机横屏时按钮坐标会变，临时锁竖屏操作完再恢复自动旋转。
+
+## 5. 还原时确认弹窗（2026-12-20）
+
+- 点底部「还原」后可能弹 `还原 SIM 1 原始配置？` 二次确认框，需再点「确认还原」（竖屏 1440×3200 下 bounds `[721,1743][1273,1918]`，tap ≈ `997 1830`），否则不会执行。
+- 成功日志：`NRFR PRO 还原成功 (4/4 层, iso=cn, 1070ms)`；`getprop gsm.sim.operator.*` 回读 `cn / 中国联通 / 46001`。
