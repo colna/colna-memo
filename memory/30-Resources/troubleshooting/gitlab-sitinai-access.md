@@ -32,6 +32,13 @@ tags: [gitlab, ssh, sitin]
   - 之后把 remote 还原为干净 URL（不带 `oauth2@`），并在仓库内 `git config credential.helper osxkeychain`，pull/push 自动复用钥匙串。
 - 结论：SSH 不通时不阻塞，HTTPS + 钥匙串 PAT 即可；PAT 失效时到 GitLab 网页重新生成并 `git credential-osxkeychain store` 更新。
 
+## 2026-12-22 复测：全局 git 代理 7890 失效，改 7897
+
+- SSH 22 仍超时（`nc -z gitlab.sitinai.com 22` fail），走 HTTPS。
+- 坑：全局 `~/.gitconfig` 有 `https.proxy=127.0.0.1:7890`，但 7890 已关闭，实际代理端口是 `127.0.0.1:7897` → 直接 `git fetch` 会等 75s 超时。
+- 做法：不改全局配置，命令级覆盖：`git -c credential.helper=osxkeychain -c https.proxy=http://127.0.0.1:7897 fetch https://gitlab.sitinai.com/...`；子模块同理（`git -C <submodule> -c ... fetch ...`）。
+- 网络间歇性 `TLS connect error: error:00000000`（代理和直连都会偶尔出现），重试几次即可成功。
+
 ## 已从这里克隆
 
 - `~/WORK/sitin-prds`（ai/sitin-prds，PRD 静态站仓库）— 2026-10-09
