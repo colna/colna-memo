@@ -55,3 +55,11 @@ adb shell /data/app/~~<hash>==/moe.shizuku.privileged.api-<hash>==/lib/arm64/lib
 
 - 点底部「还原」后可能弹 `还原 SIM 1 原始配置？` 二次确认框，需再点「确认还原」（竖屏 1440×3200 下 bounds `[721,1743][1273,1918]`，tap ≈ `997 1830`），否则不会执行。
 - 成功日志：`NRFR PRO 还原成功 (4/4 层, iso=cn, 1070ms)`；`getprop gsm.sim.operator.*` 回读 `cn / 中国联通 / 46001`。
+
+## 6. SIM Air v3.0.0（新版 NRFR Pro，包名不同）2026-12-21/22
+
+- 来源 GitHub `ken-0819/SIM-Air` releases v3.0.0 → APK 489786 字节；`com.simair.app` v3.0.0 (37)、minSdk 26；**包名/签名不同，与旧版 `com.github.nrfr.pro` 并存、不迁移配置**。
+- 安装同样遇 `INSTALL_FAILED_USER_RESTRICTED`（后台 `adb install -r` 后约 3s 点 MIUI「继续安装」；期间 adb 掉线可 `adb kill-server/start-server` 恢复）。
+- 新包需重新授权 Shizuku（打开 SIM Air → 立即授权 → 始终允许）；启动后过更新日志「开始使用」。
+- 掩埋美国：目标 US / T-Mobile / 310260 → 底部「立即应用掩埋」→ 日志 `掩埋成功: US · T-Mobile (310260) 完成 4/4 层 · SIM 隐蔽度 5/6`；`getprop` 回读 `us / T-Mobile / 310260`。弹窗「网络显示名未能更改：仍显示 中国联通」属基带广播，预期；点「我知道了」。
+- 临时锁竖屏 `settings put system accelerometer_rotation 0` 后记得恢复 `1`。

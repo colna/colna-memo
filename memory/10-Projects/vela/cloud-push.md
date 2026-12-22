@@ -137,3 +137,8 @@ tags: [project, vela, push, rtmp, ffmpeg, douyin]
 
 - **阿里云账单余额不变**：不是 bug，免费额度（~100 万 token / 90 天）+ 按量付费预占月结，详见 `30-Resources/troubleshooting/aliyun-billing-api-and-directmail.md`。
 - **admin 用量页加金额**：`fmtYuan(pointsCost, perYuan)` 按 `points_per_yuan` 折算；顶部统计卡、今日小时图 tooltip、每日用量条、Key 表（今日/累计）、按类型/按用户表都带 ¥；`usage-stats` 的 `key_rows` 增 `today_points_cost`。「阿里云官方账单与账户余额」块移到「今日用量」之前。二进制 sha256 `a67994c8…` 上线。
+
+## 2026-12-22
+
+- vela 未提交改动（公告、用量按场次聚合、云推流短句排程/插队、admin 用量图表）已提交 `9571e24 feat: console announcements, session-grouped usage, and sentence-level push scheduling` 并 push 到 `github.com:colna/vela` main。
+- `colna/vela` 与 `colna/aichat-hindsight` 已 clone 到 `/Users/colna/WORK/`；aichat-hindsight（`feat/ember-companion`）11 改 + 3 新文件已本地提交未 push。

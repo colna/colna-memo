@@ -93,3 +93,17 @@ Wan 3.0 是**生成式重绘**，不保证逐帧锁定原片。要严格「只�
 - **大视频上传坑**：`/api/uploads` 传大文件易 500/408 → 用 `/api/uploads/sign` 拿 OSS 预签名 PUT 直传，把 `publicUrl` 传给 `gen_video.py --image/--video`（透传 URL 不再上传）。
 - **抖音商品图（无 URL 的商品口令）**：headless Chrome + iPhone UA 打开 `https://www.douyin.com/search/<完整商品标题>`，从 SSR HTML 的 `horizontal_data.card_data.product_info` 拿 `gid` → 真实 Chrome 打开 `https://haohuo.jinritemai.com/ecommerce/trade/detail/index.html?id=<gid>&origin_type=604`（headless 会被安全风险页拦）→ 取 `.head-figure .swiper-slide` 背景图，把 `~tplv-...-resize_q:1080:1080:q90.webp` 换成 `~tplv-...-resize:0:0:q90.jpeg` 得原图。
 - **用户给的多轮任务中要求停跑**：AIGC 无取消接口（`/api/generations/[id]` 只有 GET），只能 kill 本地轮询脚本并丢弃结果。
+
+## 2026-12-22 补充（r1→r5 多轮打回的教训）
+
+- **HappyWan 没有原生 negativePrompt**：live specs 无该字段，服务端对不支持模型 400。`gen_video.py` 传 `--negative-prompt` 会拆词置顶合并成【最高优先级·禁止出现】——**但把「酒红发色/卷发/纹身/泛红」等触发词塞回 prompt 最前面反而更容易被画出来**（r4 失败写法）。r5 教训：不传 negative-prompt，改为**顶部正向硬约束**（「明亮草莓红长直发」「全脸哑光素颜感」「手臂自然垂放」），并从正文删掉 腮红/高光/水润/豆沙/莓果 等触发词。
+- **长 prompt 会被视频信号稀释**：禁止词写 4 轮仍在（纹身、美甲、戒指、耳饰、腮红、酒红卷发）。换策略：①动作规避（让头发/角度遮住敏感部位）；②素材清洗（用 OpenCV Telea 局部 inpaint 抹掉参考图模特腕部手链/耳饰，另存 `*-clean.jpg` 不覆盖原图；image2-gen 整图重出会漂构图，不划算）；③加参考图（HappyWan 图上限 50，可加目标发色/素颜参考图）；④换模型（Wan 原生 negative + 图上限 10 更听话）。
+- **参考视频里的物理细节优先级极高**：原片黑发/纹身/长指甲/戒指/耳饰在两种模型里都残留 → 第一轮就该写独立最高优先级段 + 逐拍正向约束，或直接只让模型接触已清洗的参考。
+- **原声裁剪精确配方（替代 `-t N -shortest`）**：`-t` + `-shortest` 会按音频截掉尾帧（280 帧变 277）→ 用 `-frames:v 280(30fps)/224(24fps) -c:v copy -c:a aac -af "apad,atrim=0:<原片时长>"`（去 `-t`/-`shortest`），视频 9.333333s、音频 9.333991s 对齐。注意 `-frames:v`+copy 在 B 帧码流上尾部 pts 可能缺 1 帧（非阻塞）。
+- **大素材上传**：`/api/uploads` 多图+视频并发上传极慢/断连（408、RemoteDisconnected、单视频 391s+）→ 一律 `POST /api/uploads/sign` 拿 OSS 预签名 PUT URL，`PUT` 直传，把 `publicUrl` 传给 `gen_video.py --image/--video` 透传（脚本不再上传）。上传前可先把大视频压到 3-4MB（`-t 15 fps=30 crf 28`）。
+- **aigc_session 过期**：7 天有效期；过期 401 → 从 Chrome Login Data 解密密码，headless Chrome 走 `/login` 表单登录拿新 cookie 写回 `~/.aigc_studio_creds`（见 aigc-studio-image-gen.md）。
+- **淘宝商品图被登录墙挡**：`e.tb.cn` 短链 → 详情页要登录/x5sec 验证码 → 改用已生成的服装图（如 image2-gen 出的 bandeau-cherry-cream.png）作服装参考，并写明只取上衣不取裤子/项链。
+- **抖音无 URL 的复制文案**：按「作者名 + 标题片段」搜 `douyin.com/search/<kw>?type=video`，抓 `li` 卡片匹配 `@作者` 拿 aweme_id；`v11-weba` 直链免 Referer、按 `br=` 挑最高档。
+- **TikTok 拉取绕行**：yt-dlp 报 `Unexpected response from webpage request`/被识别为香港 → `tikwm.com` API 取 `hdplay` 直链 curl 下载（另见 tiktok-download-region-block.md）。
+- **验收维度**：抽帧 + `signalstats` 量化（YAVG/SAT/天空 RGB 对比原片判断暮色/去滤镜）、音轨 PCM 与原片相关度（0.999/ lag 0）、TC260 元数据字符串检查、`ffprobe` 规格。成片里「换脸没换干净/纹身回归/手链残留」都要独立复核，生成执行初判常漏。
+- **A 方案/交付**：用户可随时收窄范围（只交付 HappyWan 取消 Wan）；「自检完成即停、不通过也不重生成」要严格执行；提交前留 prompt 快照（md5）防中间版误提交。

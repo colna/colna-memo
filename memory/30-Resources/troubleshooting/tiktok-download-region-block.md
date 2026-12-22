@@ -52,3 +52,9 @@ curl -s -x http://127.0.0.1:7897 https://ipinfo.io/json | jq -r '.country + " " 
 - `set-your-secret` 是 Clash Verge 配置里的占位 secret，本机就是它，不是真密码。
 - mihomo 只有 unix socket 时，普通 `lsof`（无 sudo）看不到监听端口，别以为代理没跑。
 - 同类地区性坑：TikTok 在香港/印度等地区会整站下线，看到 `/xx/notfound` 或 `about` 先查出口 IP。
+
+## 2026-12-22：yt-dlp 报 Unexpected response / 香港跳转时的兜底
+
+- `yt-dlp`（2026.12.06）对 TikTok 报 `Unexpected response from webpage request`；补 `curl_cffi` + `--impersonate chrome`、带 Chrome cookie 仍失败，且直连被识别为香港跳 `/notfound`。
+- 兜底：用 `tikwm.com` API 取 `hdplay` 直链，curl 下载（`Novice - Baby在吗 ... 7715003225539235124.mp4`，2.7MB HEVC 1080×1920 15.81s）。
+- 先查代理出口是否非香港（`curl -x http://127.0.0.1:7897 https://ipinfo.io/json`）。

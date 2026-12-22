@@ -137,3 +137,32 @@ TIMCustomElem
 
 - push / pre-push 卡无关包见 [sitin-next-push-prepush](./sitin-next-push-prepush.md)
 - gh 身份切换见 [lark-cli-auth-and-perms](./lark-cli-auth-and-perms.md)
+
+## 官号视频消息（TIMVideoFileElem）展示（2026-12-22）
+
+- TIM 消息类型 `MsgType: TIMVideoFileElem`；关键字段（SDK camelCase / REST PascalCase 两套都要兼容）：`videoUrl`/`remoteVideoUrl`、`thumbUrl`/`snapshotUrl`、`videoSecond`、`thumbWidth/ThumbHeight`。
+- 只给 AI Guild Team 会话开：`constants/guild.ts` 定义 `GUILD_OFFICIAL_UID = IS_PROD ? 9138714 : 2100067696`，会话 id `C2C<uid>`；`formatMessage` 只在 `conversationID` 匹配时才解析成 `VideoMessage`，其他会话保持 `UnknownMessage`。
+- 真机核对：`adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>` → CDP 读 IndexedDB `chat-cache/conversations/<self>:<C2C id>` 可取到原消息字段；聊天页 `FLAG_SECURE` 会让 `adb screencap` 输出 0 字节，用 CDP screenshot 替代。WebView 重启后 devtools socket 名（pid）会变，需重新 forward。
+
+## VideoBubble 全屏弹窗关闭按钮定位（--sat vs env）
+
+- 现象：按钮一直在 y≈41px 不在左上角。原因：`top: calc(max(var(--sat), env(safe-area-inset-top)) + 12px)` 里 `--sat` 是状态栏高度（29px）且 WebView 视口已在状态栏之下（innerHeight 805 vs screen 830），再叠加 12px 就偏了；`bg-black/45` 圆底在纯黑 letterbox 上看不见，视觉像被削掉一半。
+- 结论（第 3 版最终）：状态栏可见所以要保留安全区但别双算 → `top: max(var(--sat), env(safe-area-inset-top)) + 12px`、`left: max(var(--sal), env(safe-area-inset-left)) + 16px`；圆底用 `bg-white/15 ring-1 ring-white/25 backdrop-blur-md` 保证亮/暗底都可见。
+- `--sat` 物理 px 核对：`adb dumpsys window | grep InsetsSource.*STATUS_BAR` 后除以 DPR 得 CSS px。
+- 用 CDP `Emulation.setSafeAreaInsetsOverride {insets:{top,left,bottom,right}}` 验证 env() 分支。
+- **命中盒陷阱**：`<video>` 用 `size-full object-contain` 时元素盒铺满容器，`stopPropagation` 让「点黑边关闭」失效（CSS object-fit 只影响绘制不影响命中测试）；要可关闭必须保留 `max-h-full max-w-full` 让黑边留在 video 盒外。
+- `--sat` 没变的原因常是设备没加载到新代码：adb 重连后 `adb reverse tcp:3000 tcp:3000` 会丢、HMR 断开，恢复 reverse + `Page.reload` 再验。
+
+## 视频弹窗「保存到相册」
+
+- `utils/bridge.ts::saveMediaToAlbum(url)` → `invokeBridge("saveMedia", url)`（WebViewJavascriptBridge 调 `pwaBridge.saveMedia`），解析 `{success,data|error}`；桥不可用/老端合成 `BRIDGE_UNAVAILABLE`。
+- 真机结果落到 `/sdcard/DCIM/SITIN/SITIN_*.mp4`。
+
+## 聊天气泡 `{{link:url}}` 链接消息（MR !1601，暂未合并）
+
+- 语法 `{{link:url}}` / `{{link:url|title}}`，只 http(s)，仅 AI Guild Team 会话生效；`text` 无标题时显示 url；XSS 用 React 文本节点渲染不 dangerouslySetInnerHTML。
+- 点击打开：APK WebView 里 `<a target=_blank>` 会原地替换聊天页（`PWAWebViewFragment.shouldOverrideUrlLoading` 只拦 `sms:`，`WebChromeClient` 无 `onCreateWindow`）→ 用既有 `pwaBridge.openDeepLink("", url)`（ACTION_VIEW + NEW_TASK 调系统浏览器），H5 用 `<a target=_blank rel=noopener noreferrer>`。
+- 全局 `styles/index.css` 有 `user-select: none`；用户最终决定**不改复制/选中**，保持不可复制。
+- **URL 校验坑**：`new URL("http:///path")` 在 WHATWG 下成功且 `hostname="path"` → 只查 hostname 非空不够，先拒绝 `/^https?:\/\/\//i`，并拦控制字符（含 C1 U+007F–U+009F）。
+- 单测跑法：`node --experimental-strip-types --test src/utils/*.test.ts`（需 Node ≥22.6）；包内 TS 5.6.3 `tsc -b`（根 TS 6.0.2 会报 TS5101 baseUrl）。
+- 流水线里改需求要同步把 PRD/UI/技术/测试四份一起升版本（v1.0 含文字复制 → v2.0 撤销），否则测试用例会按旧 PRD 写。

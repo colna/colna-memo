@@ -126,3 +126,10 @@ pnpm test      # 运行测试
   - **真机联调仍被 IG 风控阻塞**：`update_risky_contactpoint`，MR 描述已注明。
   - `packages/business-pwa-proto/proto` 子模块指针未提交，未纳入该 MR。
 - **踩坑**：首次 push 被 pre-push 全量 hook 拦（`business-minerva-ug-core` 缺依赖）→ `pnpm install --frozen-lockfile` 后 71 tasks 全过，详见 [sitin-next-push-prepush](../30-Resources/troubleshooting/sitin-next-push-prepush.md)。
+
+## 2026-12-22 PWA（feature/pwa）
+
+- 拉取 `feature/pwa`（`0cb5ac76c`，4 commits）与 proto 子模块；SSH 22 不可用 → HTTPS + 代理 `127.0.0.1:7897`（见 gitlab-sitinai-access.md）。
+- **MR !1597** `feat/pwa-guild-video-message` → `feature/pwa`：AI Guild Team 官号视频消息（TIMVideoFileElem）展示 `VideoBubble`（全屏播放/点黑边/关闭按钮/保存到相册）；3 轮真机回归后 commit `24a61ce69`，**open 待合并**。
+- **MR !1601** `feat/pwa-link-message` → `feature/pwa`：AI Guild Team 会话 `{{link:url}}`/`{{link:url|title}}` 可点击链接（APK 走 `openDeepLink`，H5 新标签），不改文字复制；开发 + CR + 测试回归通过（commit `a9bd8cfe9`），用户决定**暂不合并**。
+- 两个 MR 都新增 `constants/guild.ts`（内容逐字节一致，merge-tree 无冲突）；prod 官号 uid `9138714` 上线前需与后端核对。流水线产物在 `~/.orca/bots/scheduler/work/pwa-link-message/`。

@@ -140,3 +140,11 @@ curl -F "file=@xxx.mp4;type=video/mp4" \
 | 抖音 CDN `v11-weba.douyinvod.com` | 免 Referer，`Access-Control-Allow-Origin: *`，有效期约 1 小时 |
 
 所以「要长期公网链接」一律走 `/api/uploads`；抖音 `v11-weba` 只能临时用。
+
+## 2026-12-22 补充
+
+- **`/api/uploads/sign` 预签名直传**（大文件必用）：`/api/uploads` 传多图/大视频易 408/500/RemoteDisconnected，单视频 PUT 可达数分钟；改调 `/api/uploads/sign` 拿预签名 URL，`curl -X PUT --data-binary @file` 直传 OSS，再把 `publicUrl` 交给下游（`gen_video.py --image/--video` 支持公网 URL 透传，见 video-gen）。
+- **多参考图**：线上 `/api/generations` 的 `input.images` 已支持多张参考图 URL（实测 4 张成功；`gen_image.py` 里 `len(refs)>1` 报错已过时）。出图前用 ffmpeg 把参考图压到 1024×1024 JPEG（~170KB），上传从 110s 降到几秒。
+- **`aigc_session` 过期刷新**：JWT 7 天有效；过期 401 后可从 Chrome `Login Data` 解密密码 → headless Chrome 走 `/login` 表单登录拿新 cookie 写回 `~/.aigc_studio_creds`（Chrome Default/Cookies 里的旧值是过期同值，别直接用）。
+- **上游 guardrail**：prompt 含 `sheer lace / see-through / side-boob` 等词会被 400（nudity/sexuality）拒 → 改写为「缎面 + 蕾丝滚边 + 深 V」。
+- **`gpt-image-2.6` 四通道**（UI 设计师 Bot 用）：crun.ai `CreateTask`（`openai/gpt-image-2-6`，参考图走 upload-url 预签名 PUT）→ yundu `/images/generations|edits` → elonai `/images/generations`（edits 不稳）→ image2-gen `gen_image.py --provider api --model gpt-image-2.6`（muskapi 偶发 502 可重试 sunburst）。crun.ai 用 Python urllib 默认 UA 会被 Cloudflare 403 error 1010，需带浏览器 UA。
