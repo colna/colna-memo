@@ -35,3 +35,12 @@ tags: [project, flutter, ios, android, signing]
   - 设备没开开发者模式时装包报 `kAMDMobileImageMounterDiskImageRestricted (0xe800011c)`；`devicectl` 显示 `connected (no DDI)` = 同一件事。开开发者模式并重启后正常。
   - 免费团队 `PD2XGB735Y` 设备位 3/3 已满，且 Apple 不允许自助删设备 → `-allowProvisioningUpdates` 直接报 `maximum number of registered iPhone devices`；Apple Configurator 装旧包报「无法验证完整性」（`0xe8008012`，profile 不含该机 UDID）都是同因。
   - 新建 App ID 时 `bundleIdCapabilities` 传 `SIGN_IN_WITH_APPLE` 会被 API 拒（不在允许值），所以包里没有 Apple 登录，仍用空 entitlements。
+
+## 2026-12-23 iOS 1.1.3 ATT 修复 + 提审
+
+- **打回原因**：1.1.2 (11201) 被 Guideline 2.1 打回——ATT 框架已链接但 iOS 27 真机看不到授权弹窗。详见 `30-Resources/troubleshooting/ios-att-dialog-uiscene-and-sdk-timing.md`。
+- **修复**（分支 `release/ios-1.1.3`，从 `release/v1.1.2` 切出）：`SceneDelegate` 实现 `sceneDidBecomeActive`；ATT 重试（最多 45 次/1s）避开无线数据弹窗；AppsFlyer / BytePlus SDK 拆 initialized/started，ATT 确定前不启动；模拟器用 `#if !targetEnvironment(simulator)` + Podfile 排除设备归档。提交 `9c5f500`、`6306f5c`、`99ed03f`（版本 1.1.3+11301），已推送。
+- **MR !2** 到 develop 曾创建后被用户要求关闭；主工作区已切到 `release/ios-1.1.3`（原未提交的 prod.xcscheme/pubspec.lock 差异保留）。
+- **验证**：ATang（iPhone 17 iOS 27.2.1）Development profile + 重签安装通过；Keira's iPhone（未开开发者模式）用 Apple Distribution 证书 + Ad Hoc profile `EarningAPP Prod AdHoc Keira` + `ios-deploy --no-wifi` 安装成功；模拟器确认 ATT 前零网络请求。
+- **提审材料**：飞书文档 wiki `AqdvwkFxriS6b6kqPgPc2x4fnSd`（docx `BTTPdYREcoq6msxwD0pccqDlnjb`）：审核背景/根因/英文回复草稿/Notes（3963 字符，基于 1.1.1 Notes 重写并逐项对照 1.1.3 代码）/录屏附件（`~/Downloads/飞书20261223-172926.qt` 81.5s）/Description 修正草稿；ASC 已改版本 1.1.3、关联 build 11301（`usesNonExemptEncryption=false`）、whatsNew、demo 密码 987110、录屏，19:00 回复已发；**20:35 用户手动提交 → WAITING_FOR_REVIEW**。
+- **待办**：Info.plist 缺 `ITSAppUsesNonExemptEncryption` 应在后续版本补上；国内 zh-Hans 推广文本仍是英文、描述旧文案已修正同步 ASC；等审核结果。

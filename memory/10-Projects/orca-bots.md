@@ -33,3 +33,15 @@ tags: [project, orca, bots, agents, orchestration]
 
 - app 流水线：`~/.orca/bots/scheduler/work/<task>/`（PRD/UI/技术方案/测试用例/CR/回归/交付）；证据 `~/.orca/bots/<folder>/evidence/`。
 - 视频流水线：`~/Movies/douyin-video/pre/<slug>/`（`refs/`、`prompts/`、`out/`、`check/`、`analysis.md`、`manifest.md`）。
+
+## 2026-12-23 视频流水线 SOP（v1.2）
+
+- 真源：`~/Movies/douyin-video/SOP/video-gen-workflow-sop.md`（v1.2）+ `templates/`（角色卡、prompt-happywan/wan30/baimo、call.json/qa.csv/scope.json/plan.json/post.json/index.csv、示例填法）+ `tools/{frames.py,plan_check.py}`；指针 `~/.orca/bots/scheduler-2/work/README.md`。
+- 四件套输入：角色卡（14 格资产卡 + `characters/<id>/card.md` + refs 6 脸/6 身材）+ 原视频 + 衣服商品链接 + 场景图（1–3 张，缺失先问，可沿用原片）。
+- 流程：输入 → 白模（`wan-3-0-r2v-aliyun` 原生负面词，只传原片、不传任何图，1 条额度；W1–W6 全 PASS 才继续）→ 终片（默认 `happywan-r2v-aliyun`，参考视频=白模，6 脸+服装 2–4+场景 1–3，不传 negative，≤2 条）→ 后期配原声（`-frames:v N -af "apad,atrim=0:<len>"`，先补帧再超分）→ 验收 H1–H12。总生成 ≤3 条。
+- 已登记角色卡：`hongfa` = `~/Pictures/red-hair-character-card/out/red-hair-character-card-B.png`。
+- 留档规范 §11：`calls/<stage>/call.json`（prepared→submitted→done + sha256 + job）、`qa/<stage>/qa.csv`（实际秒/帧证据）、`plan.json` 单源台本、`post.json` 可重放后期、`scope.json` 冻结范围、提交结果不明不重复 POST。
+- 用户 12-23 反馈 **HappyWan 比 Wan 3.0 更真实**（覆盖 12-16 的「Wan 更好」口径）→ 终片默认 HappyWan；白模用 Wan 3.0（负面词控制更稳）。
+- SOP 已同步到 6 个视频生成 Bot + scheduler-2 的 SOUL.md（2026-12-23）。
+- 注意：同一需求可能被并行派单（素材采集被重复 handoff 生成了两套报告/图）→ 看到已有输出先取消重复链、以最新口径报告为准并备份旧图。
+- 视频流水线每棒产物落 `~/Movies/douyin-video/pre/<slug>/`，报告与场景在 `analysis/`、`scenes/`、`characters/`、`SOP/`。

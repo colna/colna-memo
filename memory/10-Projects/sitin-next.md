@@ -133,3 +133,10 @@ pnpm test      # 运行测试
 - **MR !1597** `feat/pwa-guild-video-message` → `feature/pwa`：AI Guild Team 官号视频消息（TIMVideoFileElem）展示 `VideoBubble`（全屏播放/点黑边/关闭按钮/保存到相册）；3 轮真机回归后 commit `24a61ce69`，**open 待合并**。
 - **MR !1601** `feat/pwa-link-message` → `feature/pwa`：AI Guild Team 会话 `{{link:url}}`/`{{link:url|title}}` 可点击链接（APK 走 `openDeepLink`，H5 新标签），不改文字复制；开发 + CR + 测试回归通过（commit `a9bd8cfe9`），用户决定**暂不合并**。
 - 两个 MR 都新增 `constants/guild.ts`（内容逐字节一致，merge-tree 无冲突）；prod 官号 uid `9138714` 上线前需与后端核对。流水线产物在 `~/.orca/bots/scheduler/work/pwa-link-message/`。
+
+## 2026-12-23 admin / PWA MR 与合并
+
+- **MR !1604**：PWA 链接消息（与 !1601 同内容，a9bd8cfe9），Code Reviewer 复审可合并无 P0/P1。
+- **MR !1605**（`feature/admin → release/online-admin`）冲突：`ConversationPanel/index.tsx` 双方在同位置各插入函数（`earningAuth` vs `toggleFavorite`），并行保留即可。
+- 为解决祖先缺失先后试了 merge 分支（!1607）、从 release 切分支（!1608，被平台 squash 后无祖先仍冲突）；正解 **真实 merge commit 不 squash**（!1609 `feature/admin-merge-release-noff`），见 git-merge-release-branch.md。
+- V5.3 EarningAPP 原型在 ilittle7-prd（另一项目）由 APP 开发 Scheduler 推进。

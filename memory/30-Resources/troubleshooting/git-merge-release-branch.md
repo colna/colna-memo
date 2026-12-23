@@ -71,3 +71,11 @@ worktree `ln -s 主clone/node_modules` 后,`@heyhru/business-pwa-proto` 解析�
   结果：`release/test-pwa` = `42be0162c Merge branch 'feat/gxy/pwa-native-bridge' into release/test-pwa`，工作区干净，142 个本地提交按用户决定丢弃。
 - **与上面 2026-09-16 那条的区别**：那次是「本地陈旧但提交仍有价值」→ 改名 `*-stale-<日期>` 留底再重建；这次是「本地提交已被上游 squash 覆盖」→ 直接 reset。**取舍点是「是否已被上游包含」，不是 release 分支一律不许 reset。**
 - **reset 前只读核对**：远端是否已含各上游分支最新（本次确认含 `feature/pwa` 的 `845a2ed7f`，再动手）。
+
+## Squash 合入会丢祖先：冲突 MR 要用真实 merge（`--no-ff`，不 squash）（2026-12-23）
+
+- 场景：MR !1605（`feature/admin → release/online-admin`）报冲突，因为 `release/online-admin` 之前的提交被 squash 进 `feature/admin`，两边 merge-base 很旧。
+- 试错：① 推新分支 `feature/admin-merge-online`（直接 merge 解冲突）→ 可开 MR 但目标错位；② 从 `release/online-admin` 切分支 `feature/admin-sync-release-online` 提 MR !1608，但平台 squash 成单提交后 **没有补上祖先关系**，!1605 仍报冲突。
+- 正解：从 `origin/feature/admin` 切分支，`git merge --no-ff origin/release/online-admin` 解冲突生成**真实双 parent merge commit**（验证 `git merge-base --is-ancestor <release tip> HEAD`），提 MR !1609 并**合入时不勾 Squash**，祖先补上后旧 MR 冲突消失（内容 diff 为空）。
+- 判据：`git merge-base --is-ancestor <A> <B>` + `git merge-tree --write-tree --merge-base=<base> <A> <B>` 可无副作用预判冲突。
+- 另：受保护分支直推会被拒，改推新分支提 MR；GitLab 纯 API 即可建/关 MR（用钥匙串里的 PAT）。

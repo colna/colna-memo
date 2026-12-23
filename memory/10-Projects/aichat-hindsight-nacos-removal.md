@@ -431,3 +431,11 @@ Male-DH / ChatRound / RiskEvent 的**非 Kafka 领域代码**是否整包删除�
 ## 16. 调研范围（便于复查）
 
 在 `/Users/colna/WORK/aichat-hindsight` 检索并阅读了至少以下符号与入口：`nacos` / `nacos-client` / `mse-extension` / `NacosConfigLoader` / `NACOS_` / `api.nacos.archat.us` / `aichat_v2_router_profiles` / `LocalDeepSeekFallback` / `resolveAppConfig` / `LocalEnv` / `Tianshu` / `BytePlus` / `datatester` / `Kafka` / `overlay` / `aichat-autocorrect-overlay` / `obs_config` / `scripts/local-chat.sh` / `.env.example` / `chat-config.jsonc` / Hindsight hooks / `Application` 启动链 / `build.gradle.kts` 依赖。未读取真实 `.env` 内容。
+
+## 2026-12-23 `/api/generate` 恢复与 CR 修复
+
+- `aichat-hindsight`（`/Users/colna/WORK/aichat-hindsight`）分支 `fix/api-generate-cr`（已合 main `a0fdcc0`）：只恢复通用 `POST /api/generate`，不引入已取消的 Ember/PersonaCard/companion（`feat/ember-companion` 已删）。
+- 要点：输出只取 `plainTextParts`（避免重复两遍）；`x-push-token` 头匹配 `AICHAT_GENERATE_TOKEN`（未配置 503 fail-closed、错 401、常量时间比较、先校验再读 body）；上限 prompt 24000 / system 8000 / body 256KB（413）；错误统一 `{"error":"..."}`；`catch (Exception)` 前透传 `CancellationException`（见 `kotlin-cancellation-exception-catch.md`）；默认 persona 统一 `coco`。
+- 跨仓：vela `ai.rs` 调 aichat 带 `x-push-token`，两仓需同批发布 + 同值 `AICHAT_GENERATE_TOKEN`（vela 侧见 `10-Projects/vela/cloud-push.md`）。
+- 测试：`./gradlew :cleanTest :test --offline --no-build-cache` 1803 tests 全绿；用 `--rerun-tasks` 会与并行会话冲突（gradle-concurrent-test-xml-write-failure.md）。
+- 维护：`./gradlew shadowJar` 产 `aichat-hindsight-all.jar`；大 jar 上传用分片 rsync + docker cp 替换 `/app/app.jar` 后 commit 镜像。

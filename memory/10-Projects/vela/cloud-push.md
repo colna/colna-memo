@@ -142,3 +142,16 @@ tags: [project, vela, push, rtmp, ffmpeg, douyin]
 
 - vela 未提交改动（公告、用量按场次聚合、云推流短句排程/插队、admin 用量图表）已提交 `9571e24 feat: console announcements, session-grouped usage, and sentence-level push scheduling` 并 push 到 `github.com:colna/vela` main。
 - `colna/vela` 与 `colna/aichat-hindsight` 已 clone 到 `/Users/colna/WORK/`；aichat-hindsight（`feat/ember-companion`）11 改 + 3 新文件已本地提交未 push。
+
+## 2026-12-23 CR 修复 + 生产部署（vela `ab3c5be` / aichat-hindsight `a0fdcc0`）
+
+- **vela CR V1–V7 + nits**（`fix/cr-v1-v7-nits` @ `97318ab` → 追加 `ab3c5be`，已合 main/push）：
+  - V1 音频转发队列改用 `AudioMessage::Chunk / DropPending` 同序控制消息（drop-pending 不再绕过串行队列）；V2 `RuntimeItem.usage_recorded` 防撤回重排重复扣积分；V3 轮询复用静态 1s client + 3 次 miss 回退；V4 `VELA_PUSH_SYNTH_RESERVE_MS` 可配（默认 3000）；V5 `my_usage` 限 90 天 + migration 0016 索引；V6 不改已上线 0014（避免 sqlx checksum 冲突），新增 0017 回填修正；V7 console 公告 delay 取 max(duration_secs, max(4, marqueeSecs))。
+  - 跨仓 token：`AICHAT_GENERATE_TOKEN`，vela 调 aichat 带 `x-push-token`，401/503 明确报错；两仓必须同批发布且配同值 token。
+- **aichat-hindsight**（`fix/api-generate-cr` @ `a22bbb5` → `0d64284` → `a0fdcc0`）：只恢复通用 `POST /api/generate`（不引入 Ember/companion）；修正文重复（只取 `plainTextParts`）；token 鉴权（未配置 503 fail-closed、错 401、常量时间比较）；`temperature` clamp 0..2 / maxOutputTokens 64..4096 / prompt ≤24000 / system ≤8000 / body ≤256KB(413)；错误统一 `{"error":"..."}`；`catch (Exception)` 前透传 `CancellationException`；默认 persona 统一 `coco`；测试 1803 passed。Ember 已取消，`feat/ember-companion` 分支已删。
+- **生产部署（47.250.210.196）**：
+  - vela-server sha `4aa03009…`，迁移 0016/0017 success；console 新 bundle `umi.e9a925f0.js`。
+  - aichat 大 jar 73MB：SSH 限速 ~20KB/s → 8 分片并行 `rsync --partial --append --inplace` 传完再服务器拼接校验；`docker cp` 替换旧镜像里的 `/app/app.jar` 后 commit 新镜像。
+  - **坑**：force-recreate aichat 后 `/api/generate` 502（ConnectTimeout 到 nacn.presence0.com）——服务器 `/opt/vela/docker-compose.yml` 被仓库旧版覆盖，丢了 JVM 代理参数 `-Dhttps.proxyHost=172.20.0.1 -Dhttps.proxyPort=17897 -Dhttp.nonProxyHosts=...`。已线上恢复；**仓库 `deploy/aliyun/docker-compose.yml` 仍缺这组参数，待补**。
+  - 回归 PASS：`/healthz` 200、aichat 无/错 token 401、正确 200 不重复；带 console 登录态 `/v1/ai/status|rewrite|reply` 200；内网 admin 凭据（`VELA_INTERNAL_ADMIN_*`）与 console 用户体系不通用（内部 token 只用于 `/v1/internal-admin/*`）。
+  - 遗留：启动时 voice preview warm 18 个 qwen TTS 400/411 告警；`/opt/vela/.env` 的 `VELA_ADMIN_ORIGIN` 仍 admin.onia.asia。

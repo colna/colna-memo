@@ -108,3 +108,10 @@ s.replace("thin limbs, standing\nupright on two legs, realistic rodent", "thin l
 - **防抄构图**：ref 段落写 `CHARACTER REFERENCE ONLY` + `Never copy its cropping/background`，
   否则参考图的裁切与背景会渗进结果。
 - **`/images/edits` 无排他**：`nohup … &` 并行 5 张，单张 59–112s，总耗时约 2 分钟（不是 5 倍）。
+
+## 7. 多格资产卡（角色卡）+ 多参考图分角色借用（2026-12-23）
+
+- **多格模板的约束只写一次不够**：写「全身贯穿全高」会让模型把旁边白模也顶到画布边被裁 → 必须显式写死白模占高约 60%、脚底留白约 100px、分区比例（左 37.5% / 右 62.5%）；两件式服装写「背心下摆压住短裤腰头」的叠穿分界，否则画成连体衣；口播手势格写「五指清晰」。
+- **多参考图要按用途分工**：第 1–6 张人脸只借脸、第 7 张起身材参考「只借身材不借脸」，并在 prompt 写逐项正向特征（偏圆鹅蛋脸、自然杏眼、圆鼻头、饱满唇、浅眉、莓果红发/瞳）+ 禁止项（网红瘦脸大眼），比一句「高保真还原参考图」有效得多。
+- **9:16 画幅**：AIGC Studio gpt-image-2.5 只有 1:1/3:2/2:3（硬写 9:16 条带会被画成实体墙），改用 crun `openai/gpt-image-2-6` sunburst 原生 `aspect_ratio 9:16`（1152×2048）；或 AIGC Studio `gpt-image-2.5-sunburst` 走 `input.size` custom（1152x2048，步长 16、minPixels 655360），无图文生图偶发 400 需带参考图。
+- **人物一致性**：生成前把 5 角度+smile 6 图当唯一身份源，固定引用；参考图加得越多越要写清哪张管什么。
