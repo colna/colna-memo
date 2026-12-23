@@ -39,3 +39,9 @@ tags: troubleshooting, video-gen, wan, happywan, seedance, prompt
 - HappyWan 禁止项只放顶部、5–6 条，正文时间线/服装段会被淹没；多段服装要写「服装时间线」逐秒。
 - Seedance 2.5 用 `[ImageN]`/`[VideoN]` 显式点名素材角色，禁止项用中文「不要/去掉/改为/换成」。
 - 三模型通用：素材分工写最前（只取五官头发，不取背景硬光服装）、脸部参考顺序 front→low→side→top→back、追加需求（去纹身/保留发饰/去唇钉/去首饰）单独成句并进禁止项。
+
+## 2026-12-23 用户反馈：HappyWan 更真实，默认优先 HappyWan
+
+- 用户实测观感：眼下 **HappyWan 出片比 Wan 3.0 更真实**（与 12-16 当时「Wan 更好」的结论相反，模型/素材/prompt 已变化）。
+- 调整：换脸换装/白模转真人等需求**默认主用 `happywan-r2v-aliyun`**；Wan 3.0 作为对照或 HappyWan 跑偏时的备选。
+- HappyWan 使用要点：无原生 negativePrompt（禁止项 5–6 条置顶）；不认占位符（用位置描述）；输出 24fps 无音轨（后期混原声/按需补帧）；参考视频 ≤45s；图 ≤50、视频 ≤10。验收重点仍是：脸完全来自参考图、发色、配饰/手腕残留、转场时机、肤质油光腮红。
