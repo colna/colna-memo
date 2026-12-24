@@ -27,3 +27,8 @@ tags: troubleshooting, douyin, live, asr, qwen, corpus, vela
 
 - `vela/live-transcripts/douyin-live-20261217-2252.md` + `structured.json`。
 - 语料结论：语速中位 319 字/分（P10~P90 255~386）、句长中位 24 字；商品推销 49%、价格促销 28%；CTA 41%；高频词 来/我们/咱们/姐妹们/是不是/抓紧/宝贝们/对不对/感谢/家人们。
+
+## 2026-12-24 Vela 评论回复的核验方法
+
+- 独立 runner 会在音频耗尽时补零。服务重启后，即使 m3u8 为 200 且序列号递增，旧场仍可能全静音。先核对 push_jobs 和 live_sessions，再用 ffmpeg volumedetect、silencedetect 查切片，只有有声内容才需 ASR。
+- 同一问句会重复上报。用时间、会话和问题文本把收到、限频、reply ready、play_items 各分句、ASR 对齐。单条 skipped 日志不能判定漏回，单个 failed 也不能判定整条没播。纯表情脱敏名或独立句号可能合成失败，正文仍已发声。
