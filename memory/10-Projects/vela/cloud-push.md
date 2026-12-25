@@ -155,3 +155,21 @@ tags: [project, vela, push, rtmp, ffmpeg, douyin]
   - **坑**：force-recreate aichat 后 `/api/generate` 502（ConnectTimeout 到 nacn.presence0.com）——服务器 `/opt/vela/docker-compose.yml` 被仓库旧版覆盖，丢了 JVM 代理参数 `-Dhttps.proxyHost=172.20.0.1 -Dhttps.proxyPort=17897 -Dhttp.nonProxyHosts=...`。已线上恢复；**仓库 `deploy/aliyun/docker-compose.yml` 仍缺这组参数，待补**。
   - 回归 PASS：`/healthz` 200、aichat 无/错 token 401、正确 200 不重复；带 console 登录态 `/v1/ai/status|rewrite|reply` 200；内网 admin 凭据（`VELA_INTERNAL_ADMIN_*`）与 console 用户体系不通用（内部 token 只用于 `/v1/internal-admin/*`）。
   - 遗留：启动时 voice preview warm 18 个 qwen TTS 400/411 告警；`/opt/vela/.env` 的 `VELA_ADMIN_ORIGIN` 仍 admin.onia.asia。
+
+## 2026-12-24 / 25 持续优化（多轮，均已 push main + 部署）
+
+- **12-24 白天**（`f109399 -> 4f4e0cd` 合并推送，含 5 轮修复 + live-transcripts）：
+  - 评论回复**分句串场**修复：`RuntimeItem.group_id`，`enqueue_reply` 保当前回复组剩余分句在前、新回复接后，超出保留数（`MAX_WAITING_REPLY_GROUPS=2`）的旧回复标 `skipped/superseded_by_reply`（commit `1bac637`）。
+  - 自然度：`trim_pcm16_silence` 裁 TTS 首尾静音（留 30ms）；`PUSH_ITEM_GAP_MS` 400→120ms；`PUSH_SYNTH_RESERVE_DEFAULT_MS` 3000→4000；云推流 welcome/follow 低优先级（已有同类或队列≥3 直接丢，避免欢迎语积压）；`SPOKEN_SENTENCE_MAX_CHARS` 24→18。
+  - 完整修复：按会话 10s 去重、最多接收 2 条不同问题并保留待答队列（满 4 按相关性替换、60s TTL）；剩余问题进入 `pending_replies`（`60a5b3f`）；`spoken_cut` 不在 ASCII 字母数字中间断开；`strip_model_codes` 去掉型号 code 及「型号是/为」标签；`reply_line` prompt 第 7/8 条（观众更正为准、不报型号价格、无依据说「还没确认」）；`guard_unsupported_reply` 兜底；跳过直播间官方号/「XX直播间」自己的弹幕；同观众 90s 内更正合并为「原问题（观众更正：…）」；匿名观众称呼轮换（这位朋友/新来的朋友/屏幕前的朋友…全局 15s 不重复）；未到句末标点的条目不可被插话重排；`SessionRegistry::wait_for` 缓解开播 welcome 早于会话就绪。
+  - `voices.rs` 试听预热只处理 Qwen 支持的系统音色 + clone 音色（消除启动时 18 个 411 告警）；`deploy/aliyun/docker-compose.yml` 补齐 aichat `JAVA_TOOL_OPTIONS` 的 JVM 代理参数（之前只在服务器手改）。
+  - **LLM 代理 systemd 加固**（`84cd6ce`）：`deploy/aliyun/forward_proxy.py` + `vela-forward-proxy.service`（Restart=always、开机自启）+ `vela-proxy-health.service/.timer`（30s 探 `http://172.20.0.1:17897` → `https://nacn.presence0.com/v1/models` 任何响应含 401 即健康；失败重启代理；仍不可达写 ALERT 到 `/opt/vela/logs/proxy-health.log` 和 syslog；可选 Feishu webhook `/opt/vela/proxy_alert_webhook`）。链路本质仍是 Mac+Clash SSH 反向隧道（launchd）。
+  - `strip_model_codes` 补裸系词残留修复（`6f89fc7` / `0b2480f`）。
+  - **soak 结论**（job eca22e3f ~2.2h）：play_items 1557 played / 0 skipped / 0 failed，WARN/ERROR=0；kill -9 代理后 2s 自动拉起直播未断；10s 突发批次回复顺序按 LLM 返回快慢（可接受未修）。
+- **12-25**（`96871e6` / `5ef8ae1` / `b292cb1` / `f1ee011` / `fca6690` 等）：
+  - 九房间语料二次分析（`docs/live-speech`、`scripts/live-style*.mjs`）：语速中位 329.8 字/分、句长中位 19 字；4 角色各选 2 例 few-shot、价格原文核对、称呼/感叹号预算。
+  - **语音分层**（`speech.rs` 等）：文案风格与声音指令（`style_prompt`/`tts_instruction`）分离；可选热情/催单音色；语速默认 1.1、推荐按 330/300 估算；分句间隔 150–400ms、首尾 30ms 余量；欢迎/回复动态朗读。
+  - **脚本润色**（`f1ee011`，见 `vela-script-polish.md`）独立 system + 分批 ~1500 字并发 2 + 结构/数字/单位/风险词核对；console 取消旧请求、上传新稿清模板。
+  - 部署方式：`docker buildx build --platform linux/amd64 --pull=false -t <tag> --load .` → 提取二进制 → gzip/rsync 上传 `/opt/vela/build/vela-server` → `docker compose restart vela-server`（console/web dist 换目录后要 `docker compose restart caddy` 重绑 bind mount）；每轮重启会停旧场，需用 API 新建同参数 job 并换 OBS 地址。
+  - 参考 URL：`https://admin.onia.asia/audio/<job_id>/live.m3u8`；ASR 排查用 Qwen3-ASR-Flash 对 HLS 切片转写。
+  - 用户「push 然后接着做 直到修到完美」，持续优化循环（第1–4轮 + 12-25 两个批次）由产研Leader/worker 执行并每轮汇报。

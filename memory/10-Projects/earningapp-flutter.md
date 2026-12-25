@@ -44,3 +44,10 @@ tags: [project, flutter, ios, android, signing]
 - **验证**：ATang（iPhone 17 iOS 27.2.1）Development profile + 重签安装通过；Keira's iPhone（未开开发者模式）用 Apple Distribution 证书 + Ad Hoc profile `EarningAPP Prod AdHoc Keira` + `ios-deploy --no-wifi` 安装成功；模拟器确认 ATT 前零网络请求。
 - **提审材料**：飞书文档 wiki `AqdvwkFxriS6b6kqPgPc2x4fnSd`（docx `BTTPdYREcoq6msxwD0pccqDlnjb`）：审核背景/根因/英文回复草稿/Notes（3963 字符，基于 1.1.1 Notes 重写并逐项对照 1.1.3 代码）/录屏附件（`~/Downloads/飞书20261223-172926.qt` 81.5s）/Description 修正草稿；ASC 已改版本 1.1.3、关联 build 11301（`usesNonExemptEncryption=false`）、whatsNew、demo 密码 987110、录屏，19:00 回复已发；**20:35 用户手动提交 → WAITING_FOR_REVIEW**。
 - **待办**：Info.plist 缺 `ITSAppUsesNonExemptEncryption` 应在后续版本补上；国内 zh-Hans 推广文本仍是英文、描述旧文案已修正同步 ASC；等审核结果。
+
+## 2026-12-24 / 25 iOS 1.1.3 跟进 + 新版本线
+
+- 12-24 `157172a fix(ios): request ATT from scene lifecycle and defer analytics SDK start`：把 1.1.3 的 ATT 修复（SceneDelegate 触发 + 重试 + SDK 延迟）合入 `develop`（只移植 ATT 相关改动，基于 `aab6820`）。1.1.3 已提交审核（WAITING_FOR_REVIEW）。
+- 版本线：`develop` 已合入大量 V5.8/V5.9 改动（见 `ilittle7-prd.md`）；新分支 `feature/v1.2.0`（固定英文 / V5.9 Me / live-vmo）、`ilittle7/fix`、`luoxianzhi/dev`。
+- GitLab git HTTP 曾报 `403 Too many failed authentication attempts from this IP`，用 API 重建缺失提交（见 `gitlab-sitinai-access.md`）；`git -c http.version=HTTP/1.1 push` 解决 HTTP/2 卡住。
+- iOS 上架仍待办：Info.plist 补 `ITSAppUsesNonExemptEncryption`；`~/.swiftpm/configuration/mirrors.json` 清理后失效。

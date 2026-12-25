@@ -45,3 +45,11 @@ tags: [project, orca, bots, agents, orchestration]
 - SOP 已同步到 6 个视频生成 Bot + scheduler-2 的 SOUL.md（2026-12-23）。
 - 注意：同一需求可能被并行派单（素材采集被重复 handoff 生成了两套报告/图）→ 看到已有输出先取消重复链、以最新口径报告为准并备份旧图。
 - 视频流水线每棒产物落 `~/Movies/douyin-video/pre/<slug>/`，报告与场景在 `analysis/`、`scenes/`、`characters/`、`SOP/`。
+
+## 2026-12-24 / 25 变化
+
+- 两个 Scheduler 改名：`Scheduler` → **产研Leader**，`视频生成 Scheduler` → **视频生成 Leader**；汇报层级：子 Bot 只向直属 Leader 汇报，Master 只收 Leader 汇报。
+- 新增视频流水线 Bot（素材采集/分析/Prompt 工程/生成执行/后期制作/视频验收）后共 15 个 Bot；2026-12-25 全部统一 `opencode2 + lumosolo_deepseek/deepseek-flash + xhigh`（含 Prompt 工程从 codex 切过来）。
+- 视频工作区收敛：`~/Movies/douyin-video/` 下只有 `original/ pre/ finished/ assets/{characters,scenes}/ SOP/ .tmp/`；pre 子目录只剩 `refs/ prompts/ source/ qa/ out/`（SOP v1.3）。
+- 视频 SOP 已登记角色卡 `hongfa`（`assets/characters/hongfa/`）。
+- 定时/自动化：`GPT 额度兜底切 DeepSeek Flash 极高`、`Prompt 工程 额度恢复检查` 等用 Orca automation。
