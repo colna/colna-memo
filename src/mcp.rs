@@ -26,6 +26,9 @@ use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 
 const PROTOCOL_VERSION: &str = "2024-11-05";
+const MODERN_PROTOCOL_VERSION: &str = "2026-07-28";
+const PROTOCOL_VERSION_META_KEY: &str = "io.modelcontextprotocol/protocolVersion";
+const SERVER_INFO_META_KEY: &str = "io.modelcontextprotocol/serverInfo";
 const MEMORY_DIR: &str = "memory";
 
 /// 运行 MCP server,直到 stdin 关闭。
@@ -57,17 +60,22 @@ pub fn serve(root: &Path) -> Result<()> {
         let method = req.get("method").and_then(|m| m.as_str()).unwrap_or("");
         let is_notification = id.is_none();
 
+        let modern = is_modern_request(&req);
         let response = match method {
             "initialize" => Some(make_result(id.clone(), initialize_result(&req))),
-            "tools/list" => Some(make_result(id.clone(), tools_list())),
+            "server/discover" => Some(make_result(id.clone(), discover_result())),
+            "tools/list" => Some(make_result(id.clone(), stamp_modern(tools_list(), modern))),
             "tools/call" => {
                 let result = handle_tool_call(root, &mut emb, &req);
                 Some(match result {
-                    Ok(value) => make_result(id.clone(), value),
-                    Err(error) => make_result(id.clone(), tool_error(&error.to_string())),
+                    Ok(value) => make_result(id.clone(), stamp_modern(value, modern)),
+                    Err(error) => make_result(
+                        id.clone(),
+                        stamp_modern(tool_error(&error.to_string()), modern),
+                    ),
                 })
             }
-            "ping" => Some(make_result(id.clone(), json!({}))),
+            "ping" => Some(make_result(id.clone(), stamp_modern(json!({}), modern))),
             "notifications/initialized" | "notifications/cancelled" => None,
             _ if is_notification => None,
             _ => Some(make_error(
@@ -98,6 +106,51 @@ fn initialize_result(req: &Value) -> Value {
         "capabilities": { "tools": {} },
         "serverInfo": { "name": "colna-memo", "version": env!("CARGO_PKG_VERSION") }
     })
+}
+
+fn server_info() -> Value {
+    json!({ "name": "colna-memo", "version": env!("CARGO_PKG_VERSION") })
+}
+
+fn is_modern_request(req: &Value) -> bool {
+    req.get("params")
+        .and_then(|params| params.get("_meta"))
+        .and_then(|meta| meta.get(PROTOCOL_VERSION_META_KEY))
+        .and_then(|version| version.as_str())
+        .map(|version| version >= MODERN_PROTOCOL_VERSION)
+        .unwrap_or(false)
+}
+
+fn discover_result() -> Value {
+    let result = json!({
+        "supportedVersions": [MODERN_PROTOCOL_VERSION],
+        "capabilities": { "tools": {} }
+    });
+    stamp_modern(result, true)
+}
+
+fn stamp_modern(mut result: Value, modern: bool) -> Value {
+    if !modern {
+        return result;
+    }
+    if let Some(object) = result.as_object_mut() {
+        object
+            .entry("resultType".to_string())
+            .or_insert_with(|| json!("complete"));
+        object
+            .entry("ttlMs".to_string())
+            .or_insert_with(|| json!(0));
+        object
+            .entry("cacheScope".to_string())
+            .or_insert_with(|| json!("private"));
+        let meta = object
+            .entry("_meta".to_string())
+            .or_insert_with(|| json!({}));
+        if let Some(meta) = meta.as_object_mut() {
+            meta.insert(SERVER_INFO_META_KEY.to_string(), server_info());
+        }
+    }
+    result
 }
 
 fn tools_list() -> Value {
@@ -866,4 +919,50 @@ fn tool_error(message: &str) -> Value {
         "content": [ { "type": "text", "text": message } ],
         "isError": true
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn discover_result_advertises_modern_protocol() {
+        let result = discover_result();
+        assert_eq!(result["supportedVersions"], json!([MODERN_PROTOCOL_VERSION]));
+        assert_eq!(result["resultType"], json!("complete"));
+        assert_eq!(result["ttlMs"], json!(0));
+        assert_eq!(result["cacheScope"], json!("private"));
+        assert_eq!(
+            result["_meta"][SERVER_INFO_META_KEY]["name"],
+            json!("colna-memo")
+        );
+    }
+
+    #[test]
+    fn stamp_modern_leaves_legacy_results_unchanged() {
+        let legacy = stamp_modern(json!({ "tools": [] }), false);
+        assert_eq!(legacy, json!({ "tools": [] }));
+    }
+
+    #[test]
+    fn stamp_modern_stamps_modern_results() {
+        let modern = stamp_modern(json!({ "tools": [] }), true);
+        assert_eq!(modern["resultType"], json!("complete"));
+        assert_eq!(modern["ttlMs"], json!(0));
+        assert_eq!(modern["cacheScope"], json!("private"));
+        assert_eq!(modern["_meta"][SERVER_INFO_META_KEY]["name"], json!("colna-memo"));
+    }
+
+    #[test]
+    fn is_modern_request_checks_protocol_envelope() {
+        let modern = json!({
+            "method": "tools/list",
+            "params": { "_meta": { PROTOCOL_VERSION_META_KEY: MODERN_PROTOCOL_VERSION } }
+        });
+        let legacy = json!({ "method": "tools/list", "params": {} });
+        let missing = json!({ "method": "tools/list" });
+        assert!(is_modern_request(&modern));
+        assert!(!is_modern_request(&legacy));
+        assert!(!is_modern_request(&missing));
+    }
 }
