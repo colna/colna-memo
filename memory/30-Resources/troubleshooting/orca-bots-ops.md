@@ -47,3 +47,12 @@ tags: troubleshooting, orca, bots, opencode, orchestration
 ## feishu 云盘 / 其它
 
 - 飞书消息附件上限 30MB，视频压缩前先确认；`-c:v copy -c:a copy` 混原声零重编码。
+
+## 在飞书群 @ Bot / 人（orca lark post 的 mention）
+
+- `orca lark post` / `reply` 文本里写 `<@ou_xxx>`，Orca 会把它转成飞书真 mention（显示成 `@名字`）。**但 open_id 是 per-app 的**：必须用**当前 Orca Bot 这个 app** 解析出的 open_id，不能用 lark-cli（张峥账号那个 app）`im +chat-members-list` 里看到的 `member_id`（`ou_...` 同名不同 id）。
+- 正确做法：`orca lark find <名字>`（或 `orca lark find @名字`），返回 `lark:<appId>:user:<openId>`，括号里写明「another app's bot; tag it with `<@ou_…>`」的那个 id 才是对的。例：群「Bots联合国会谈」里 lbot 在 lark-cli 下是 `ou_5f069730…`，在 Orca Master Bot 下是 `ou_9ce44697…`。
+- 用错 open_id 时，飞书不会报错，只是显示成裸的 `@ou_xxxx`（不是蓝色 @）——看到这个就是 id 不对，删掉重发（`orca lark delete <ref>` 只能删自己 bot 发的）。
+- 群成员/机器人列表：bot 身份的 `orca lark find` 只列自己 app 知道的；要看群里有谁可以用 `lark-cli im +chat-members-list --chat-id <oc_...> --as user`，但里面的 member_id 只能给 lark-cli 自己用，不能直接搬给 orca lark。
+- 发帖正文用 `orca lark post` 时避免嵌套 markdown：`**粗体里含 `反引号` 或单星号**` 会被渲染乱（飞书 post 转 card），先读回再决定要不要 `orca lark edit <ref>` 修。
+- 群里回复某条消息的线程：place 用 `lark:<appId>:<chatId>:<threadId>:<messageId>`（从 `orca lark read` 输出复制）；DM 可能被飞书拒绝（"Feishu / Lark refused to post"）时退回群线程 @ 本人。
