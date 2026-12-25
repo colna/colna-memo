@@ -174,3 +174,10 @@ douyin-video --login                         # 一次性登录专用 Chrome（�
 | 姜姜饼饼 | 10.87s 1440x1920 60fps |
 | .一隅（天聋地哑） | 14.23s 3840x2160 30fps |
 | 土豆豆（Kokoroo） | 13.65s 2880x2160 60fps |
+
+## 2026-12-25 公开 play 端点（免 cookie）可当「公开直链」给视频生成用
+
+- 短链 `v.douyin.com/<code>` → `curl -sL` 得 aweme_id；`iesdouyin.com/share/video/<aweme_id>/` 的 `_ROUTER_DATA` 里拿 `video_id`；再
+  `https://aweme.snssdk.com/aweme/v1/play/?video_id=<vid>&ratio=1080p&line=0` → 302 到 CDN，**匿名（无 cookie，普通 UA + 跟随 302）可全量下载**，sha256 与本地文件一致。
+- 这个 302 入口可以**直接作为 AIGC Studio 视频生成（Wan r2v）的 VIDEO 1 公开 URL**（平台会跟 302；实测 job 生效）。CDN 直链本身匿名 206 但约 1h 过期。
+- headless `douyin.mjs` 遇验证码时改走 curl 解析短链 + 分享页 `_ROUTER_DATA` + play 端点；页面标注 4K 也常只给 1080p。

@@ -56,3 +56,14 @@ tags: troubleshooting, orca, bots, opencode, orchestration
 - 群成员/机器人列表：bot 身份的 `orca lark find` 只列自己 app 知道的；要看群里有谁可以用 `lark-cli im +chat-members-list --chat-id <oc_...> --as user`，但里面的 member_id 只能给 lark-cli 自己用，不能直接搬给 orca lark。
 - 发帖正文用 `orca lark post` 时避免嵌套 markdown：`**粗体里含 `反引号` 或单星号**` 会被渲染乱（飞书 post 转 card），先读回再决定要不要 `orca lark edit <ref>` 修。
 - 群里回复某条消息的线程：place 用 `lark:<appId>:<chatId>:<threadId>:<messageId>`（从 `orca lark read` 输出复制）；DM 可能被飞书拒绝（"Feishu / Lark refused to post"）时退回群线程 @ 本人。
+
+## 2026-12-24 / 25 Bot 运维新坑
+
+- **「model not found: lumosolo_deepseek/deepseek-flash」整批子 Bot 唤醒失败**：`opencode.json` 里 provider 还在、CLI `opencode2 run --model ...` 也正常，但 Orca 的 `agent-model-catalog.db` 最新探测记录已不含 lumosolo 自定义 provider。修法：逐个 `orca bot set --bot <角色> --model lumosolo_deepseek/deepseek-flash` 重存默认模型（视频验收偶发校验失败/HTTP 550 就重试），再 `orca bot new-chat` 重置 Home Chat；发一条测试 question 确认能唤醒。
+- **Codex custom provider 残留导致 401 / 「Codex couldn't start」**：`~/.codex/config.toml` 若残留 `[model_providers.custom]`（base_url=api.deepseek.com），Orca 传 gpt-6.2-sol 会发到 DeepSeek 401。修：重建 config.toml（model、model_reasoning_effort=ultra、approvals_reviewer=auto_review、disable_response_storage=true，移掉 custom provider）；还需把 `~/.codex/state_5.sqlite` 的 threads 表 `model_provider='custom'` 改为 `openai`，并改对应 rollout jsonl 的 session_meta/thread_settings/turn_context；否则旧 Home Chat 仍报 "provider no longer configured"。
+- **GPT 额度兜底自动化**：master-bot `skills/gpt-fallback/check.py` + Orca automation 每 10 分钟检查 codex usage limit / 额度 100% / 未登录，自动把仍用 codex 的 Bot `orca bot set` 到 `opencode2 + deepseek-flash + xhigh`。2026-12-25 全部 15 个 Bot 最终统一到 opencode2 + lumosolo_deepseek/deepseek-flash + xhigh（Prompt 工程也从 codex gpt-6.2-sol 切过来）。注意 `--effort max` 不被 opencode2 接受，最高 xhigh。
+- **Orca runtime 整体超时**（12:03–13:30 `runtime_timeout` / `runtime_unavailable`，`orca status` 也连不上，daemon.log 有 async-io-stalled）：等恢复后补发/重试即可，期间 handoff 写入本地文件留底。
+- **共享工作区/共享设备多会话并发**：同一 bot 多个会话同时操作同一 git 工作区（出现 detached HEAD、`git stash pop` 吞入、并发构建）或同一台 Pixel 4（`uiautomator` 报 `UiAutomationService already registered`、截图串页）→ 派单必须写清「单写者」或让测试让出设备；发现冲突先停自己的进程、别删对方文件。`evidence/` 目录也按会话分开。
+- **空闲 agent 进程清理**：`orca worktree ps` 取 session working/idle，按 opencode2 acp 进程环境变量 `ORCA_AGENT_SESSION_ID` 匹配，只杀 idle ≥30 分钟；同机的内置 `opencode.exe serve` 多进程可能占十几 GB（见 macOS 内存）。
+- **汇报层级**：14 个 Bot 的 SOUL.md 改为子 Bot 只向直属 Leader 汇报（`产研Leader` / `视频生成 Leader`），Master Bot 只接收 Leader 汇报。
+- 2026-12-23 起 `Scheduler` 改名 `产研Leader`、`视频生成 Scheduler` 改名 `视频生成 Leader`（`--to bot:<名>` 用新名）。

@@ -43,3 +43,13 @@ tags: [gitlab, ssh, sitin]
 
 - `~/WORK/sitin-prds`（ai/sitin-prds，PRD 静态站仓库）— 2026-10-09
 - `~/WORK/earningapp-flutter`（e-commerce/earningapp-flutter）— 2026-12-07（HTTPS + 钥匙串 PAT）
+
+## 2026-12-24 / 25 GitLab 限流与绕行
+
+- **git HTTP 报 `403 Too many failed authentication attempts from this IP`**（`remote: Too many failed authentication attempts from this IP`），而 SSH 22/443 也 Connection closed（Clash TUN fake-IP）：钥匙串里的 PAT 仍有效，**GitLab API（`Authorization: Bearer`）正常 200**。
+  - 读：`GET /projects/:id/repository/branches`、`/commits`、`/commits/:sha/diff`、`/repository/files/:path/raw`。
+  - 拉本地缺失提交：用 API 取 diff + blob，`git hash-object -w` 写对象 → `git read-tree` / `write-tree` / `commit-tree` 重建 —— SHA 与远端完全一致，再 `git update-ref refs/remotes/origin/<branch>`。
+  - 推提交：`POST /projects/:id/repository/commits`（branch、parent、actions/文件内容）创建等价提交，分支头指向它。
+  - 限流通常过一阵解除，再 `git fetch --all --prune` 正常。
+- **`git push` HTTP/2 卡住 / `HTTP2 framing layer`**：`git -c http.version=HTTP/1.1 push` 成功。
+- SSH 到 gitlab 走 Clash TUN 会解析成 `198.18.0.x` fake-IP 并在 22 端口被 reset（`kex_exchange_identification: Connection closed`）→ 直接 HTTPS + osxkeychain。

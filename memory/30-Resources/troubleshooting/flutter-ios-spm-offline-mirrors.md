@@ -34,3 +34,10 @@ curl --noproxy '*' -L -o ~/Library/Caches/org.swift.swiftpm/artifacts/<key> <url
 
 - 本机 Clash 端口是 7897（配置 mixed-port），不是 git config 里写的 7890 → `curl -x http://127.0.0.1:7897` 测一下再改 proxy。
 - `xcodebuild -resolvePackageDependencies` 可单独触发解析、看卡在哪个仓库。
+
+## 2026-12-24 更新：磁盘清理后 mirrors.json 变「坏配置」
+
+- 12-24 清理磁盘时删除了 `~/.cache/earning-boost/spm-mirrors/`，但 `~/.swiftpm/configuration/mirrors.json` 仍把 firebase 等依赖映射到该目录 → `flutter build ios` / `xcodebuild` 解析 SPM 失败。
+- 临时绕过：构建前把 `~/.swiftpm/configuration/mirrors.json` 移走（改走 GitHub 拉取，需网络可用），构建后原样放回。
+- 如果长期保留本地 mirror，路径必须存在；删除缓存前先检查这个文件。
+- **EarningAPP 本地 flutter 版本**：PATH 上的 flutter 3.47.9 与项目不兼容（缺 `ScrollCacheExtent` 编译错 / `xml 7.2.0` 需要 Dart 3.14）→ 一律用 `/Users/colna/development/earningapp-tools/flutter-3.50.2/bin/flutter`（`FLUTTER_BIN=... ./scripts/build.sh ...`）。

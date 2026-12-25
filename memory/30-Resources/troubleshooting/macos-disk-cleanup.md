@@ -44,3 +44,12 @@ tags: [troubleshooting, macos, disk, uv, pnpm, xcode, simulator]
 - 目标目录是否还有运行中进程（`ps -ef | rg <name>`）。
 - 是否含 git 仓库 / sqlite / 凭据文件，需单独确认。
 - 真删永远 `rm` 对象明确到路径，不用通配删整个不熟目录。
+
+## 2026-12-24 磁盘 + 内存清理实战
+
+- 磁盘：405Gi used / 857MB 可用 → 314Gi used / 96Gi 可用。
+  - Xcode DerivedData 7.2G、~/Library/Caches 4.6G、~/.gradle/caches+daemon 10.3G、各 Rust `target`（vela 10G、social-proxy src-tauri 7.6G）、flairfolk/build 10G、earningapp-flutter/build 4.9G、ilittle7-prd/build 4.3G、colna-memo/target/debug 2G、各类 npm/pnpm/cargo/pub 缓存 ~10G。
+  - `docker container/image/builder prune`；删无用卷（vela-pg/vela-voice 等，保 hindsight）；删旧 iOS DeviceSupport（两个 26.6.1 共 ~11G）；`simctl delete` 未用模拟器。
+- 内存：24GB 宿主 swap 占满时的大头是进程——Orca 的 `opencode.exe serve` ×57 约 13.7GB、VS Code ~5.9G（单插件 helper 2.89G）、iOS 模拟器 3.2G、Docker Desktop VM footprint 8.1GB（限额 8G 被 macOS Virtualization 全额记账，即使容器只用 2.3GB）。
+  - Docker Desktop VM 上限 8G→4G：改 `~/Library/Group Containers/group.com.docker/settings-store.json` 的 `"MemoryMiB": 4096`（先备份，先改文件再 `docker desktop stop && start`），footprint 8105M→774M；被停的 hindsight 容器用 `docker start hindsight` 恢复。
+  - Gradle daemon 占 2G+：空闲 3h 才退，可主动杀；`ilittle7-prd/android/gradle.properties` 设 `-Xmx8G`。
