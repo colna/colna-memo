@@ -62,3 +62,8 @@ tags: [troubleshooting, video-gen, happywan, wan30, hongfa, face-swap, rife]
 - **公开 play 302 链接作 VIDEO 1**：`aweme.snssdk.com/aweme/v1/play/?video_id=<vid>&ratio=1080p&line=0` 平台能跟随 302 拉取，省去 OSS 上传（上传前仍先 `curl -L` 实测 + sha256 校验，并留本地裁好黑帧的 src 作回退）。
 - **白模 r2/r3 反复踩的坑**：加更多负面词/禁止词对 Wan 3.0 去红裙红袖套无效，反而引入脸部回归（瞳孔/红唇）；参考视频做「选择性去红」去色版（ffmpeg `format=gbrp,geq`）可行但非充分；节拍要写「开始 + **结束**」硬锚点、段数压到 8–10；白模 prompt 里不要写服装名/颜色/面料。
 - **用户口径**：可以接受带瑕疵的成片（记录为「用户已知情接受项」写进验收报告），终片额度 3/3 用尽后不自动重跑；「验收只出报告、不要重新生成」要严格遵循。
+
+## 2026-12-26 追加：原片尾部可能自带黑帧（验收必查）
+- 现象：`christmas-boluo` 原片 f632–f636（10.533–10.600s，60fps）= 纯黑帧（平均亮度 0.0，包 160–310B），但 `analysis.md` 记为「无黑场」；成片按原片总时长/帧数裁齐后，同段延续定格合十画面（亮度≈100.7）。
+- 查法：`ffmpeg -i <片> -vf scale=54:96 -f rawvideo -pix_fmt gray -` 逐帧求均值，找 `mean<5` 的尾帧；`ffprobe -select_streams v:0 -show_entries packet=pts_time,size` 可见黑帧包极小。
+- 口径：成片与 accepted 内容一致、总时长/帧数对齐、无多出段落时判通过并在报告标 △（原片末 5 帧黑帧 vs 成片延续定格 0.083s）；若用户要求逐帧一致，再由后期把尾部对应帧置黑。素材分析阶段应显式记录原片首/尾黑帧，避免后期裁齐时误判。
