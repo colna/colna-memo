@@ -34,3 +34,16 @@ tags: troubleshooting, video, rife, real-esrgan, coreml, mlx, video-enhance
 - **只超分不补帧**（24fps 视频出纯 4K）：`upscale_video.py --model x2plus` 直接跑 354 帧 24fps 约 822s（13.7 分钟），2160×3840 / 24fps / 75MB，音频 md5 不变。
 - **先补帧再超分**（24fps→60fps→4K）：补帧 883 帧约 585s（~10 分钟）+ 超分约 2054s（34 分钟）；`upscale_video.py` 内部 ffmpeg `-shortest` 会按音频长度收口，输出帧可能比输入少 5 帧（~0.08s），需对齐时留意。
 - **去音轨**：`ffmpeg -i in.mp4 -map 0:v:0 -c:v copy -an -movflags +faststart out.mp4`（视频流零重编码）。
+
+## 2026-12-26 补充：离线权重 / -shortest 丢帧补齐 / 速度 / 源片颗粒归因
+
+- **`interp_to_fps.py` 首次启动可能卡在 huggingface_hub 联网检查**（进程 0% CPU，lsof 显示 SYN_SENT 到 HF 443），本机已有缓存时加：
+  ```bash
+  HF_HUB_OFFLINE=1 RIFE_MLX_WEIGHTS_DIR=~/.cache/huggingface/hub/models--mlx-community--RIFE-4.25/snapshots/<hash> \
+    python interp_to_fps.py in out 60
+  ```
+  立即正常（权重约 22.6MB）。
+- **`upscale_video.py` 内置 `-shortest` 会少 1 帧**（637 帧变 636）：修复 `ffmpeg ... -vf "tpad=stop_mode=clone:stop=1" -frames:v <N> -c:v libx264 -crf 16 -preset medium -c:a copy` 克隆末帧补齐并保留完整 AAC。
+- 60fps 全片 1080×1920→4K（637 帧）：Real-ESRGAN x2plus CoreML 约 4.1s/帧（约 2693s），加 RIFE 508s 总约 54 分钟；可重放校验整文件 sha256 应逐字节一致。
+- 先补帧到 60fps 再按帧数裁齐（`-frames:v 637 -c:v copy -an` = 10.616667s）比按秒裁更稳。
+- **源片颗粒/塑料感归因**：60fps 补帧不是源头——24fps 直出已有细颗粒（Rec709 灰度 σ=1.5px 差 0.34–0.77，背景 0.14–0.30）；鼻唇亮点跟参考图妆面一致。需要修时从 24fps 直出做轻度局部降噪/柔化反光再补帧，别靠 RIFE 修。量测用 `magick -grayscale Rec709Luma -blur 0x1.5 -compose difference`。

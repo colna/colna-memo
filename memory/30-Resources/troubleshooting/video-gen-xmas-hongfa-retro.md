@@ -67,3 +67,12 @@ tags: [troubleshooting, video-gen, happywan, wan30, hongfa, face-swap, rife]
 - 现象：`christmas-boluo` 原片 f632–f636（10.533–10.600s，60fps）= 纯黑帧（平均亮度 0.0，包 160–310B），但 `analysis.md` 记为「无黑场」；成片按原片总时长/帧数裁齐后，同段延续定格合十画面（亮度≈100.7）。
 - 查法：`ffmpeg -i <片> -vf scale=54:96 -f rawvideo -pix_fmt gray -` 逐帧求均值，找 `mean<5` 的尾帧；`ffprobe -select_streams v:0 -show_entries packet=pts_time,size` 可见黑帧包极小。
 - 口径：成片与 accepted 内容一致、总时长/帧数对齐、无多出段落时判通过并在报告标 △（原片末 5 帧黑帧 vs 成片延续定格 0.083s）；若用户要求逐帧一致，再由后期把尾部对应帧置黑。素材分析阶段应显式记录原片首/尾黑帧，避免后期裁齐时误判。
+
+## 2026-12-26 追加：原片直换 Wan 3.0 vs HappyWan（r1/r2）与收尾
+
+- 用户要「不出白模、原片直接当参考视频，只换脸换发 + 去纹身/耳饰/首饰，其他都不动」时，可先试 HappyWan（r1），但实测：
+  - **HappyWan 无 negative 会被参考图里的黑色高领/长袖带偏**（zhuzhu 红格抹胸外多黑高领长袖打底+白过膝袜缺失；tusi 黑高领长袖连衣裙替代挂脖无袖+兔耳发箍/白夹子丢失；r蓉 红戒未去）。
+  - **Wan 3.0 r2（原生 negative）明显更好**：r蓉 红戒/耳钉/吊坠全去、服装主体一致（仅多一枚白色 X 胸针 4–13s）；tusi 兔耳发箍/白尖角领/黑挂脖无袖/黑丝袜袜带/超长美甲全保留、白手镯已去（仅指尖甲面钻饰歧义）；写法 = 正面四处复述服装版型（无袖露肩/抹胸/挂脖无袖）、负面写全 黑色高领/高领/毛衣/长袖打底/参考图服装 + 各项目首饰 + 纹身，正文零否定句；zhuzhu 白过膝袜写死「不是光腿」。
+- **ali-oss 平台超时**：11.2MB 原片两次（attempt1 `6e5051b6`、attempt2 `a9d820f1`）都在 ~20 分钟后 `failed`：`Response timeout for 300000ms ... ali-oss#responsetimeouterror`；同批 6.3MB/6.5MB 成功 → 大参考视频疑似平台拉取超时，重试前可 crf28 压到 2–3MB。call 分 attempt 文件留档不覆盖（`call-*-attempt2.json`）。
+- 用户口径「验收只出报告、不要重新生成」→ 所有 r1/r2 只出 H1–H12 报告未重跑；最后用户「就这样吧」：不再重试/不做后期交付，三条项目只留 pre/ out/ 与 qa/ 报告，未落 finished/。
+- 「接受瑕疵」按用户拍板记录为「用户已知情接受项」；原片直换的 HappyWan/Wan 试错成本低（每项目 1–2 条），复杂服装/头饰多的原片优先直接上 Wan 3.0 原生 negative。

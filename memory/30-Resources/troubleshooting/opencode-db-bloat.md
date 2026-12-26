@@ -50,3 +50,11 @@ opencode db "PRAGMA wal_checkpoint(TRUNCATE)"
 
 - 定期删旧会话后 VACUUM；仅删除会话不 VACUUM 不会释放磁盘。
 - 不要在 opencode 正跑长任务时做 VACUUM（需独占锁，可能 SQLITE_BUSY）。
+
+## 2026-12-26 更新：VACUUM + 清理旧 v1/v2 会话脚本
+
+- `~/.local/share/opencode/opencode.db` 3.55GB。
+- 步骤：先 `sqlite3 .backup` 备份到 `~/.local/share/opencode/backup/opencode-<ts>.db.gz`（1.54GB，备份前 `PRAGMA quick_check` ok）→ `VACUUM` + `PRAGMA wal_checkpoint(TRUNCATE)` → 3.55GB 降到 2.45GB。
+- 再删 30 天前的 v1/v2 旧会话（本次删 v2 66 个 + v1 52 个）→ VACUUM + checkpoint → 2.45GB 降到 1.58GB（freelist 0，quick_check ok）。
+- 脚本：`~/.orca/bots/master-bot/skills/opencode-db-cleanup/{cleanup.py,SKILL.md}`，支持 `--check` / `--dry-run` / `--days`；有 Orca automation `OpenCode 数据库旧会话清理（每周）`（每周日 04:00 Asia/Shanghai，precheck `cleanup.py --check`）。
+- 备份必须先有空间再 VACUUM；VACUUM 要独占（别在长任务时跑）。

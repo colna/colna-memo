@@ -67,3 +67,14 @@ tags: troubleshooting, orca, bots, opencode, orchestration
 - **空闲 agent 进程清理**：`orca worktree ps` 取 session working/idle，按 opencode2 acp 进程环境变量 `ORCA_AGENT_SESSION_ID` 匹配，只杀 idle ≥30 分钟；同机的内置 `opencode.exe serve` 多进程可能占十几 GB（见 macOS 内存）。
 - **汇报层级**：14 个 Bot 的 SOUL.md 改为子 Bot 只向直属 Leader 汇报（`产研Leader` / `视频生成 Leader`），Master Bot 只接收 Leader 汇报。
 - 2026-12-23 起 `Scheduler` 改名 `产研Leader`、`视频生成 Scheduler` 改名 `视频生成 Leader`（`--to bot:<名>` 用新名）。
+
+## 2026-12-26 Orca 重启后旧会话 `ModelUnavailableError: lumosolo_deepseek/deepseek-flash`
+
+- 现象：重启 Orca 后自动恢复的旧会话报 `SessionRunnerModel.ModelUnavailableError: Model unavailable: lumosolo_deepseek/deepseek-flash`，模型选择器里也没有 lumosolo。
+- 根因：Orca 重启后在 `~/Library/Application Support/orca/acp-instructions-folders/<id>` 给这两个会话新建的配置目录**只有 AGENTS.md**（没链 `~/.config/opencode/opencode.json` 等 22 个条目）→ opencode 没加载 provider；同时 Orca 的 `agent-model-catalog.db` 该条目只缓存了 35 个内置模型。
+- 修复：给会话配置目录补齐 23 个软链（`opencode.json` 等，链到 `~/.config/opencode/` 下的条目）→ opencode 热重载（日志 provider.updated + mcp connected）；删掉 `agent-model-catalog.db` 里只含 35 个模型的 opencode2 缓存行；新会话测试 lumosolo deepseek-flash 正常回复。新开会话正常（Orca 会正确建链），只有重启自动恢复的部分旧会话会踩。
+
+## Orca 群组被停止后汇报发不出
+
+- 现象：Orca 群组「视频生成流水线」成员 `stoppedThroughSequence=47`（群已被停）后，`orca orchestration send --to bot:视频生成 Leader`（含 `--chat new` / Home Chat / `--from`）报 `The original group request is stopped or cannot be verified` / `consumer_fenced`；`reply --id <msg>` 对个别消息仍能成功。
+- 处理：把汇报写入本地文件留底（如 `~/Movies/douyin-video/.tmp/<job>/report_*.md`），等群恢复或由用户/Leader 重收；不要反复重发。
