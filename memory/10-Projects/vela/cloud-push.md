@@ -173,3 +173,12 @@ tags: [project, vela, push, rtmp, ffmpeg, douyin]
   - 部署方式：`docker buildx build --platform linux/amd64 --pull=false -t <tag> --load .` → 提取二进制 → gzip/rsync 上传 `/opt/vela/build/vela-server` → `docker compose restart vela-server`（console/web dist 换目录后要 `docker compose restart caddy` 重绑 bind mount）；每轮重启会停旧场，需用 API 新建同参数 job 并换 OBS 地址。
   - 参考 URL：`https://admin.onia.asia/audio/<job_id>/live.m3u8`；ASR 排查用 Qwen3-ASR-Flash 对 HLS 切片转写。
   - 用户「push 然后接着做 直到修到完美」，持续优化循环（第1–4轮 + 12-25 两个批次）由产研Leader/worker 执行并每轮汇报。
+
+## 2026-12-27 直播对播观察与修复
+
+- **与辉同行 / 交个朋友车厘子 10 分钟双路监听对比（ASR）**：
+  - LLM 断链 502（本机 Clash 7897 挂 → Mac SSH 隧道上游死，proxy-health ALERT）时：`filler_line` 静默 `.ok()?` 降级为模板，口播脚本完全不播；`sidecar` websocket 正常关闭后 6 次重试就永久退出、server 无感知会话仍 running；高流量弹幕打满队列（76 queued / 73 queue_full）；模板念昵称/「问到」/复述问题（含 emoji 英文昵称）。→ 已改：sidecar websocket 关闭后循环退避重连；`filler_line` 失败记 WARN；模板兜底保留。
+  - 刷屏口令「总裁价到！领消费券拍2单更划算」被当提问：61 次入队、39% reply 在回它；10s 去重窗外反复放行；`auto_fill 8s` 从未触发（reply 占满队列）。→ 修复 `ecb9788`（5 文件 +432/-41）：`live_events.rs::flag_repeated_slogan` 30s 内 ≥3 个不同观众发同一文本（去表情标签/句尾标点、正常疑问句豁免）判刷屏 10 分钟跳过并撤回待答；`answered_recently` 180s 跨窗口去重；`spoken_nickname` 仅保留 2–5 字纯中文昵称，其余用中性称呼轮换；`sessions.rs::PUSH_FILLER_MAX_GAP_SECS=45`（45s 无 auto/script 即使队列有回复也插队首生成）；auto/script 分组保护正在播的组剩余分句；`ai.rs::guard_unsupported_reply` 拦截斤/箱/颗等数值与售后/赔付/退换/运费/发货范围否定结论；`naturalize_reply_language` 把「资料里」等改主播口语。
+  - **Vela 口播重做**（Prompt 工程 + 接手，commit `1d5881a`、`e40e8d2`；基于 `99eefc4`）：`speech.rs::gap_ms` 收紧约六成（。180 ？170 ！120 …240，逗号 90、报价 220、催单 110）；`ai/filler.rs` 真人主播口吻提示词、按段轮换 8 个切入角度、主句 12–24 字、每轮带「是不是/对不对/对吧」反问、换句式、禁止「按需选就好」套话、`drop_repeated`（去标点包含/二元组 Jaccard≥0.45）在 `filler_line` 过滤；`recent_lines` 窗口 3→8；`guard_unsupported_reply` 加试吃/品尝与「不安排/不试吃/不提供/暂不/不予」拦截；`ai/facts.rs` 按同场同款脚本原文校验回复、报价、服务声明，按购买疑问续讲、保留数字与新卖点；`sessions.rs` 按句插答保留续讲。
+- **部署方式（离线）**：docker 构建 crates 镜像 504 时，复用旧镜像 `vela-server:before-natural` + 本机 cargo registry 缓存离线编译二进制（sha256 校验）→ gzip 管道上传（19MB scp 超时，gzip 4.3MB/32s）→ 备份 `prev-*` → `docker compose restart vela-server`；sidecar.py 拷贝后重启 `vela-douyin`。
+- **遗留**：`reply skipped` 来自新回复到达只保留最近 2 组等待回复；LLM 仍走 Mac+Clash SSH 隧道时容易 502；**12-28 已切百炼 deepseek-v4.1-flash 去掉该依赖**（见 12-28 daily）。

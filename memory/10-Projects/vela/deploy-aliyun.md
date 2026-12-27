@@ -245,3 +245,9 @@ caddy + postgres + redis + vela-server + aichat-hindsight。内存估算 ≈ 1.0
 - `vela-live` 只有 `MockLive`，真实直播间评论 adapter 未实现。
 - 2C2G 偏紧，建议升 `swas.s.c2m4s50b1.linux`（2C4G）。
 - 服务器 SSH 22 端口在异常网络下会被中间设备按协议特征阻断；已额外开 2222 端口兜底。
+
+## 2026-12-27 10 路云推流国内服务器选型估算
+
+- 现行「只出 AI 音频 HLS + 客户 OBS 自推」：每路 = 1 ffmpeg（AAC 96k，~1% 单核 / ~45MB RSS）+ push-runner 缓冲（上限 12MB/路，典型几 MB）+ 1 TTS 会话（百炼远程）+ aichat JVM（~320MB，Xmx640m）。线上 2C2G 基础 ~650MB，10 路增量 ~500–600MB → 合计约 1.2–1.8GB，瓶颈在内存。
+- 阿里云轻量应用服务器 SWAS（cn 地域同价，CNY 月付）：2C4G/50G/200Mbps ¥70；2C8G/120G ¥260；4C8G/70G/200Mbps ¥220（推荐）；4C16G/80G ¥300；8C16G/300G ¥800；年付 85 折。200Mbps 不限流量（峰值带宽）。
+- 国内节点 80/443 绑域名需 ICP 备案（无备案用高端口/IP）。
