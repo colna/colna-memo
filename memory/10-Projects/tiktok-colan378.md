@@ -1,0 +1,93 @@
+---
+title: Colna_Y TikTok 账号（@colan378）数据与诊断
+date: 2026-12-28
+tags: [project, tiktok, colan378, colna-y, account-analysis]
+---
+
+# Colna_Y TikTok 账号（@colan378）
+
+> 数据抓取时间：2026-12-28（北京时间约 15:00–20:00），数据源：TikTok 登录态网页端（手机 WebView `com.colna.tt_sp` + Orca 桌面浏览器标签页）。最新粉丝 143、获赞 1533 为 18:00 左右的复查值。
+
+## 基本信息
+
+| 项 | 值 |
+|----|----|
+| 昵称 / 用户名 | Colna_Y / `@colan378` |
+| UID | 7647821315571024910 |
+| secUid | `MS4wLjABAAAA8DN9SueRSPqFneDC-4zg_k24tSXzwDMf-ZFU8wOs6QpObft9CplnIOkfL6Aml1cQ` |
+| 主页 | https://www.tiktok.com/@colan378 |
+| 简介 | `being healthier being live longer`（未改） |
+| 粉丝 / 关注 / 获赞 | 143 / 42 / 1,533（初查 1,525） |
+| 作品数 | 15 |
+| 注册时间 | 2026-06-05（北京时间 16:13）；首条视频 2026-12-10，即 12-10 起密集更新 |
+| 语言 / 区域 | `en`；网页端不下发 region |
+| 认证 / 私密 / 商业号 | 未认证 / 非私密 / `commerceUser=false` |
+| 主页外链 / 商务邮箱 | 无 bioLink、签名无邮箱、无外链 |
+| 与登录账号关系 | 当前 tt-sp WebView 登录的是 `user5053319033932`，已关注 `@colan378` |
+| 「Colna_Y」不是用户名 | 直接用 `@Colna_Y` / `@colna_y` 查会返回 10221（不存在）；显示名 Colna_Y 对应 uniqueId `colan378` |
+| 关联 | TikTok DM / 登录实测账号之一（见 2026-12-09/12-10 Daily 与 `tiktok-dm-frida` 排错笔记），用户本人确认「@colan378 是我的号」 |
+
+## 视频明细（15 条，按发布时间倒序）
+
+| 发布时间（北京时间） | 时长 | 播放 | 赞 | 评 | 藏 | 转 | TikTok 官方视频标签 `diversificationLabels` | AIGC 标记 | 文案 |
+|---|---|---|---|---|---|---|---|---|---|
+| 12-28 00:30 | 14s | 289 | 46 | 2 | 5 | 2 | Finger Dance & Basic Dance / Singing & Dancing / Talents | 是 | 🎄🎄♥️♥️ #christmasdance #redhair #christmas #ootd #graceface |
+| 12-25 23:32 | 13s | 365 | 49 | 2 | 6 | 2 | Finger Dance & Basic Dance / Singing & Dancing / Talents | 是 | Merry Christmas!!!🎄🎄🎄 #christmasdance #redhair #christmas #dance |
+| 12-24 23:13 | 12s | 411 | 77 | 4 | 11 | 1 | Finger Dance & Basic Dance / Singing & Dancing / Talents | 是 | Have a lovely Christmas Eve~🎄🎄 #christmasdance #christmas #redhair #fypシ゚viral |
+| 12-24 10:49 | 10s | 326 | 35 | 6 | 6 | 1 | Finger Dance & Basic Dance / Singing & Dancing / Talents | 是 | pre christmas🎄🎄 #christmasdance #fyp #ootd #christmas |
+| 12-23 10:59 | 9s | 416 | 44 | 5 | 2 | 2 | Outfit / Outfit / Beauty & Style | 是 | beach ootd🏝️ #redhair #ootd #sea #curvygirlstyle |
+| 12-22 22:48 | 15s | 251 | 27 | 2 | 1 | 0 | Finger Dance & Basic Dance / Singing & Dancing / Talents | 是 | I belong to you 😍 #curvygirlstyle #redhair #dance |
+| 12-19 23:39（置顶） | 8s | 701 | 76 | 4 | 5 | 3 | Selfies / Daily Life / Lifestyle | 是 | so hot🔥 #hot #redhair #bikini |
+| 12-17 23:17 | 14s | 489 | 33 | 2 | 6 | 2 | Lip-sync / Lip-sync / Performance | 是 | talk dirty to me 👈🏻 #talkdirtytome #redhair #dance |
+| 12-17 10:25 | 9s | 478 | 49 | 1 | 4 | 1 | Selfies / Daily Life / Lifestyle | 是 | Falling in love again♥️ #curvywoman #redhair #asiangirl |
+| 12-16 22:57 | 9s | 384 | 27 | 3 | 7 | 3 | （无） | 是 | Falling in love with u face♥️ #redhair #beauty #fyp #ootd |
+| 12-16 11:36 | 14s | 229 | 19 | 1 | 3 | 0 | Hair / Beauty & Care / Beauty & Style | 是 | Deaf to the Sky, Mute to the Earth #redhair #beauty #redhairgirl |
+| 12-14 23:33 | 8s | 460 | 44 | 2 | 5 | 2 | （无） | 是 | Strong track incoming. You already know the vibe. 🔥 #redhair #beatdrop |
+| **12-12 02:26（置顶，爆款）** | 11s | **43,800** | 900 | 11 | 305 | 78 | Random Shoot / Others | 是 | 🌊 #fyplipsync #fyp #sea #bikini |
+| 12-11 06:00 | 6s | 405 | 22 | 1 | 5 | 0 | Selfies / Daily Life / Lifestyle | 是 | Solitary #redhair #redhairgirl #cherryredhair #beauty #fyp |
+| 12-10 15:18 | 9s | 509 | 43 | 1 | 4 | 0 | Random Shoot / Others | 是 | at night #fyp #aesthetic #beauty #night #followme |
+
+- 分辨率：全部 720×1280 竖屏（最早一条 576×1024）；时长 6–15 秒；音乐多为 original sound。
+- 所有 15 条 `ShowAIGC=true`、`IsAigc=false`；其中 12 条 `aigcLabelType="1"`，页面显示「创作者已标记为由 AI 生成」（爆款 🌊 那条也带此标记）。
+- 播放合计 49,513，其中爆款 43,800 占 88%；其余 14 条：中位 **408**、最小 229、最大 701，合计 6,000 左右。
+- 非爆款 14 条合计：ER≈11.3%（(赞+评+转)/播放），收藏率≈1.2%。
+
+## 官方视频标签分布（TikTok 对这条视频打的标签，非人设声明）
+
+| 标签 | 条数 |
+|------|------|
+| Finger Dance & Basic Dance / Singing & Dancing / Talents | 5 |
+| Selfies / Daily Life / Lifestyle | 3 |
+| Random Shoot / Others | 2 |
+| Outfit / Beauty & Style | 1 |
+| Hair / Beauty & Care / Beauty & Style | 1 |
+| Lip-sync / Performance | 1 |
+| （无标签） | 2 |
+
+- 按官方视频标签归纳的类型：**颜值自拍 + 手指舞/唱跳 + 对口型 + OOTD/美发护理**。
+- 账号级（主页 SSR 的 39 个 user 字段）**没有**官方类目/人设 tag；`user_tags`/`type_label`/`account_labels` 只可能出现在搜索接口 `/api/search/user/full` 的 `user_info` 里（需页面签名 X-Bogus/msToken，复放返回空 body，未读到）；更完整的类目与粉丝画像只在 TCM / 达人后台。
+- 注意区分：`#redhair #redhairgirl #cherryredhair`、`#curvygirlstyle #curvywoman`、`#asiangirl` 这些是**作者自己写的 hashtag**（红发 12/15 较强；`#asiangirl` 仅出现 1 次，不能算官方人设）；「红发美女 + 曲线 + 亚裔」是标签归纳，不是 TikTok 官方标注。
+
+## 数据诊断
+
+- **一条爆款撑起全号**：43.8K 置顶（12-12，海边泳装/红发）贡献 88% 播放，其余 13–14 条稳定在 230–700 播放的冷启动池；单条爆款只转成 143 粉（约 0.3% 主页关注转化）。
+- **爆款靠收藏/分享**：爆款收藏 305（0.7%）、分享 78（0.18%），其余收藏 0–11；12-19 置顶（so hot）只有 701 播放，说明同题材没被复刻成系列。
+- **12-22~12-28 连发 5 条圣诞舞蹈**（288–416 播放）无起量，季节性跟风与主标签不匹配；官方标签也把 5 条都归为 Finger Dance。
+- **人设/内容割裂**：简介 `being healthier being live longer` 与内容（红发泳装/OOTD/圣诞舞蹈）不一致；主页无外链、无邮箱、无置顶系列引导。
+- **发布节奏**：12-10 ~ 12-28 几乎每天 1 条（共 15 条），更新时间集中在晚上 22:00–00:40（北京时间，美东白天）。
+
+## 增长建议（按优先级）
+
+1. **主页转化**：简介改成定位 + 更新频率 + CTA（如 `Redhead · beach outfits & curvy style 🌊 · daily`）；置顶换成「43.8K 爆款 + 系列预告 + 人设说明」；补外链/商务邮箱；头像昵称封面统一。先别急着导流/接广告。
+2. **内容配比**：70% 复刻爆款模板（红发 + 海边/泳装/曲线 OOTD，每周 4–5 条）、20% 搜索型内容（标题/字幕带 `redhead beach outfit`、`red hair color ideas`、`curvy bikini outfits`；标签用 `#redhair #redhairgirl #curvygirlstyle #beachootd`，`#fyp` 少用）、10% 互动/连载（回复评论视频、系列连载、清单）。停掉圣诞舞蹈这类纯跟风。
+3. **视频结构**：8–15 秒竖屏 720×1280；前 1 秒画面钩子（转身/拉头发/海边镜头）；封面配大字；结尾一句 follow 引导即可；音乐跟热门红发/舞蹈/度假类。
+4. **数据迭代**：每周看 2 秒留存、完播、收藏率、分享率、主页点击；只放大收藏率 >1% / 分享率 >0.2% 的模板；连续 3 条低于 300 播放的模板停掉。
+5. **30 天目标**：播放中位 405 → ≥1,500；收藏率 → ≥1%；粉丝 143 → 1,000–3,000；发布 30 条/月。
+6. **合规**：擦边/暗示词（bikini + `talk dirty to me` 等）有被限流/年龄限制风险，改走「泳装/海边/曲线 = 时尚穿搭」表达；AI 生成内容必须保留 AIGC 标记（当前 `ShowAIGC=true` 已合规）。
+
+## 相关
+
+- 项目：[[tt-sp]]（TikTok Studio WebView 壳 + 用户信息/发帖脚本，位于 `/Users/colna/WORK/tt-sp`）
+- 抓取脚本：`tt-user.mjs`（Orca 桌面浏览器查用户主页数据）、`collect_creators.mjs` / `orca_collect.mjs`（搜索+主页数据采集）
+- 达人筛选数据产品：`/Users/colna/WORK/tt-sp/data/`（119 个候选达人，见 [[tt-sp]] 记录）
+- 手机号/MFA 等凭据不入笔记。
