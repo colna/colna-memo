@@ -30,3 +30,13 @@ tags: [project, tiktok, tiktok-studio, webview, flutter, android]
 ## 相关
 
 - Vela 的 TikTok 发帖/发布不在这里；这是给 EarningAPP 生态的 TikTok Studio 自动发帖通道调研。
+
+## 2026-12-28 扩展：tt-user-api.js / 用户数据与达人筛选
+
+- `tt-user-api.js`（`assets/tt-user-api.js`）：`window.ttUser.getProfile(username|@|URL)`、`getStats`、`getMe`（主页 SSR JSON + `/passport/web/account/info/?aid=1988`）；集成进 `lib/main.dart` 注入（`AT_DOCUMENT_END` + `onLoadStop` 兜底），单测 `test/tt-user-api.test.mjs` 9 passed。
+- `tt-user.mjs`：CLI 直接用 **Orca 内嵌桌面浏览器** 里已登录的 TikTok 标签页（`orca browser tab list` + `eval` 注入 `tt-user-api.js`）查用户，不依赖手机 WebView：`node tt-user.mjs me` / `node tt-user.mjs tiktok @xxx`。
+- **达人硬条件筛选**（`data/collect_creators.mjs`、`orca_collect.mjs`、`orca_missing.mjs`、`enrich_links.mjs`；`data/state*.json` 断点）：21 个关键词/标签 → 395 候选 → 119 个在 5k–80k 粉丝区间的账号全部抓完（`data/report.md`、`creators-filtered.csv`、`creators-all.json`）；通过全部硬条件 2 人（@facelesswithtrish、@facelesshelp20）、Batch3 S 级双栖 12 人（stan.store/discord.gg）、near-miss 31 人。
+- **对标账号库**（`bench_collect.mjs`、`bench_labels.mjs`、`bench_report.mjs`；`data/bench_report.md/.json/.jsonl`、`bench_state.json`、`bench_labels.json`）：26 个搜索词 → 75 个有效对标账号（redhead 22 / curvy 12 / outfit 7 / hair 11 / beauty 7 / lipdance 10 / lifestyle 11），27 个 Top 账号 80 条视频官方 `diversificationLabels` 与 AIGC 标记；结论写入 `10-Projects/tiktok-benchmark-accounts.md`。
+- TikTok「账号流量」近一月 262 条视频调研（43 条字幕全文）核对官方规则：网传「12 月新规 7 条」无官方条文；官方规则 = 推荐系统（safety/recommendation-system）、Community Guidelines Integrity & Authenticity（搬运/无新增价值二创不进 FYF、AI 逼真需标注）、Branded Content Policy（commercial content disclosure）、Music Terms（商用需 CML，无 3 秒规则）、Shop Redirecting Traffic（导流违规）、ToS AI/ML 训练授权条款。详见当日 Daily。
+- `@colan378`（Colna_Y）账号数据、15 条视频明细、诊断与 14 天/7 天排期、21 条参考视频下载（`~/Movies/douyin-video/colan378-ref-7days/`，tikwm 走代理 7897）写入 `10-Projects/tiktok-colan378.md`。
+- 抓数方法与反爬坑见 `30-Resources/troubleshooting/tiktok-creator-scraping.md`。

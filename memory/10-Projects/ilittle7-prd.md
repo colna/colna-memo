@@ -28,3 +28,7 @@ tags: [project, flutter, earningapp, prd, prototype]
   - 同机装 dev (`dev.alder.falcon`) 与 localtest (`test.notification.app`) 两个 EarningAPP 时 SharedPreferences 隔离，强杀误启另一图标会被误判「登录态未持久化」；测试前卸载 dev。
   - `pubspec.lock` 会被 `flutter pub get` 改写镜像 URL，构建后 `git checkout -- pubspec.lock`。
   - iOS 构建前需临时移走 `~/.swiftpm/configuration/mirrors.json`（指向已删缓存），见 `flutter-ios-spm-offline-mirrors.md`。
+
+## 2026-12-28 拉取新分支
+
+- `earningapp-flutter` fetch 成功：新增 `origin/feat/fix-120`、`origin/feat/social-proxy-ws`；`origin/feature/v1.2.0` 推进 `03ff87e..8348fcd`（V6.0 PRD、social-proxy WS、TikTok WebView Post auth、AppsFlyer af_purchase 等 27 提交）。本地 `/Users/colna/WORK/feature-v1.2.0` ff 到 `8348fcd`；用 Flutter 3.50.2 构建 localtest release APK（97M）装 Pixel 4（`test.notification.app`），注意先备份/恢复原有未提交 `pubspec.lock` 修改与 docs 改动。
