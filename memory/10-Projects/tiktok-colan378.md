@@ -168,3 +168,9 @@ tags: [project, tiktok, colan378, colna-y, account-analysis]
 | 01-04 | 互动自拍/趋势舞 | 1 | @prettykkittykat https://www.tiktok.com/@prettykkittykat/video/7705173178510806286 | 11-07 | 7s | 73,300 / 11,100 / 1,848 | 红发黑T格裙 ootd 定格卡点 |
 | 01-04 | | 2 | @itsaimeerosselli https://www.tiktok.com/@itsaimeerosselli/video/7711973247557913870 | 11-29 | 10s | 50,700 / 550 / 71 | 泳池边 redhead dance（搞笑反转） |
 | 01-04 | | 3 | @porous.membrane https://www.tiktok.com/@porous.membrane/video/7716327524686417165 | 12-07 | 9s | 29,900 / 7,667 / 849 | fav outfits 红发 ootd，高收藏 |
+
+## 参考原视频下载（2026-12-28 21:20）
+
+- 21 条已下到 `~/Movies/douyin-video/colan378-ref-7days/`，命名 `MM-DD_序号_作者_videoId.mp4`（`manifest.json` 含每条标题/尺寸/分辨率/链接）。
+- 下载方式：tikwm API（`https://www.tikwm.com/api/?url=<tiktok url>`，走代理 `http://127.0.0.1:7897`）取无水印 `play` 直链 → curl 下载；共 21/21 成功，54MB；分辨率 576×1024 或 720×1280，多数 ≤1.6MB。
+- 备选：yt-dlp 对 TikTok 易报 Unexpected response；TikTok 页面 `downloadAddr` 直连带 referer 仍 403，故走 tikwm。
