@@ -139,3 +139,32 @@ tags: [project, tiktok, colan378, colna-y, account-analysis]
 
 - 标签：`#redhair #redheadgirl` + `#beach / #ootd / #nightout` + `#fyplipsync` 或 `#creatorsearchinsights`；去掉 `#fyp #fypシ #fypシ゚viral` 堆砌。
 - 7 天验收：非爆款中位 408 → ≥800，至少 1 条 ≥2,000；新发视频不再出现 Finger Dance，至少 2 条归到 Outfit 或 Selfies；评论每条 ≥5；粉丝 143 → 250+。
+
+## 7 天参考原视频（2026-12-28 21:10，每天 3 条）
+
+- 检索：TikTok 搜索 58 个中英关键词（红发自拍/夜景/beach ootd/golden hour/red dress/white dress/bikini lipsync/dance 等），去重 579 条候选；抓取 119 条详情（stats/时长/文案/作者），按「红发 + 场景匹配 + 播放量」挑选 21 条；抽查 5 条封面（jam.damian 海边红裙、itssabrinaaatiktok 红发变身、lexi_bookout 泳池红发比基尼、lilzoeryder 红色泳衣泳池、prettykkittykat 红发黑T格裙）。
+- 全部链接：`/private/var/.../T/opencode/tt-research/videos/<id>.json`；下表播放/藏为 12-28 抓取值。
+
+| 日期 | 主题 | # | 作者 / 链接 | 发布 | 时长 | 播放·赞·藏 | 可抄的点 |
+|---|---|---|---|---|---|---|---|
+| 12-29 | 夜景/窗边红发自拍 | 1 | @gingercaribe https://www.tiktok.com/@gingercaribe/video/7723462378716663060 | 12-26 | 9s | 2,241 / 473 / 2 | Just modelling a bit，红发自拍自我介绍式 |
+| 12-29 | | 2 | @mythicallillyflower https://www.tiktok.com/@mythicallillyflower/video/7722369798155275534 | 12-23 | 9s | 1,107 / 118 / 0 | #redhair #nightwalk 夜景走路回头 |
+| 12-29 | | 3 | @.stallionszn https://www.tiktok.com/@.stallionszn/video/7573203731404131597 | 2025-11-16 | 12s | 838 / 158 / 3 | red hairrrrr #nightout #ootd #downtown |
+| 12-30 | beach ootd | 1 | @jam.damian https://www.tiktok.com/@jam.damian/video/7723908598463548680 | 12-27 | 17s | 48,900 / 9,343 / 995 | beach day to dinner，海边红裙套装 |
+| 12-30 | | 2 | @eve_jessica https://www.tiktok.com/@eve_jessica/video/7717220128844352770 | 12-09 | 13s | 30,300 / 2,129 / 163 | 红发 outfit colour theory 换色 |
+| 12-30 | | 3 | @stephanie.marburger https://www.tiktok.com/@stephanie.marburger/video/7678036689914301710 | 08-26 | 12s | 9,164 / 603 / 38 | natural redhead OOTD 日常穿搭 |
+| 12-31 | 日落逆光红发自拍 | 1 | @eve_jessica https://www.tiktok.com/@eve_jessica/video/7701396879208090912 | 10-28 | 11s | 1,400,000 / 111,700 / 3,112 | It's all natural sweetheart，红发逆光 |
+| 12-31 | | 2 | @anaishamiltonx https://www.tiktok.com/@anaishamiltonx/video/7701308080323104021 | 10-27 | 17s | 46,000 / 5,450 / 390 | 金丝发光的 golden hour 红发 |
+| 12-31 | | 3 | @tamarasuethorne https://www.tiktok.com/@tamarasuethorne/video/7703708489780137246 | 11-05 | 15s | 6,236 / 669 / 32 | Left on RED，互动问颜色 |
+| 01-01 | 新年红裙/红发换装 | 1 | @itssabrinaaatiktok https://www.tiktok.com/@itssabrinaaatiktok/video/7720330441659632918 | 12-18 | 12s | 1,900,000 / 103,800 / 10,536 | 红发 transformation，"This is your sign" |
+| 01-01 | | 2 | @hollzers14 https://www.tiktok.com/@hollzers14/video/7678336062388702486 | 08-26 | 13s | 142,900 / 9,191 / 442 | gingers 穿红，红发+红衣 |
+| 01-01 | | 3 | @adria_marie4 https://www.tiktok.com/@adria_marie4/video/7674398430529096990 | 08-16 | 9s | 138,200 / 6,052 / 540 | My favorite dress 红发红裙 |
+| 01-02 | 白裙/度假裙海边 OOTD | 1 | @adria_marie4 https://www.tiktok.com/@adria_marie4/video/7698933627953909022 | 10-21 | 12s | 118,900 / 5,385 / 436 | Still my favorite dress 白裙红发 |
+| 01-02 | | 2 | @urfavredhead000 https://www.tiktok.com/@urfavredhead000/video/7704890419204656406 | 11-06 | 10s | 14,800 / 811 / 122 | I love this dress 红发裙装 |
+| 01-02 | | 3 | @redvixenvicky https://www.tiktok.com/@redvixenvicky/video/7696515946164342038 | 10-15 | 6s | 6,764 / 431 / 30 | white dress 对镜自拍 + 提问互动 |
+| 01-03 | 泳装 lipsync 海边 | 1 | @lilzoeryder https://www.tiktok.com/@lilzoeryder/video/7669139408708177165 | 08-02 | 6s | 262,000 / 3,599 / 733 | 红卷发红色泳衣泳池边 |
+| 01-03 | | 2 | @olivia.nelke https://www.tiktok.com/@olivia.nelke/video/7667509676107517217 | 07-28 | 9s | 14,900 / 394 / 66 | pool 边简单 dance moves |
+| 01-03 | | 3 | @lexi_bookout https://www.tiktok.com/@lexi_bookout/video/7710746387947801869 | 11-22 | 14s | 13,400 / 745 / 179 | 红发比基尼泳池 lipsync |
+| 01-04 | 互动自拍/趋势舞 | 1 | @prettykkittykat https://www.tiktok.com/@prettykkittykat/video/7705173178510806286 | 11-07 | 7s | 73,300 / 11,100 / 1,848 | 红发黑T格裙 ootd 定格卡点 |
+| 01-04 | | 2 | @itsaimeerosselli https://www.tiktok.com/@itsaimeerosselli/video/7711973247557913870 | 11-29 | 10s | 50,700 / 550 / 71 | 泳池边 redhead dance（搞笑反转） |
+| 01-04 | | 3 | @porous.membrane https://www.tiktok.com/@porous.membrane/video/7716327524686417165 | 12-07 | 9s | 29,900 / 7,667 / 849 | fav outfits 红发 ootd，高收藏 |
