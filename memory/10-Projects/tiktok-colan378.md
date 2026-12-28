@@ -90,6 +90,7 @@ tags: [project, tiktok, colan378, colna-y, account-analysis]
 - 项目：[[tt-sp]]（TikTok Studio WebView 壳 + 用户信息/发帖脚本，位于 `/Users/colna/WORK/tt-sp`）
 - 抓取脚本：`tt-user.mjs`（Orca 桌面浏览器查用户主页数据）、`collect_creators.mjs` / `orca_collect.mjs`（搜索+主页数据采集）
 - 达人筛选数据产品：`/Users/colna/WORK/tt-sp/data/`（119 个候选达人，见 [[tt-sp]] 记录）
+- 对标账号库：[[tiktok-benchmark-accounts]]（75 个红发/曲线/穿搭/发型/颜值/对口型/自拍日常账号，含简介原文、官方视频标签、起号规律）
 - 手机号/MFA 等凭据不入笔记。
 
 ## 复核分析（2026-12-28 20:40，按官方视频标签 + 对标数据重算）
