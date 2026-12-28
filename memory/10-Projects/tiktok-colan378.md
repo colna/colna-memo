@@ -121,3 +121,20 @@ tags: [project, tiktok, colan378, colna-y, account-analysis]
 - 泳装自身样本：12-19 海边泳装 701 播（非爆款最高，但同题材没有第二次破圈）。
 - 泳装风险：擦边/年龄限制风险、带货与品牌合作受限、受众偏颜值向、与「健康/生活方式」简介不符；定位为**可选的爆款变体**（7 条里 1–2 条），不必作为主力。
 - 替代方向：自拍类（红发正脸/近景/眼神接触/轻对口型，黑上衣、卫衣、针织等日常装）、outfit 类（抹胸+牛仔裤、白裙、度假裙、OOTD 换装）、场景类（日落逆光、夜景街拍、海边风、车内/窗边光）、GRWM/红发打理；官方标签目标是 Selfies / Daily Life、Outfit / Beauty & Style、Lip-sync / Performance。
+
+## 补充方案：不以泳装为主的 7 天排期（2026-12-28 21:00）
+
+- 原则：泳装只留 1–2 条做爆款变体；主力 5 条走「自拍 + OOTD/场景」；官方标签目标 Selfies / Daily Life、Outfit / Beauty & Style、Lip-sync / Performance；仍停 Finger Dance/圣诞舞。
+
+| 日期（北京时 22:00–00:40 主发） | 内容 | 目标官方标签 | 时长 | 文案（第一句带搜索词 + 结尾提问） |
+|---|---|---|---|---|
+| 12-29 | 夜景/窗边红发大头自拍，黑色上衣，回头/看镜头，原声 | Selfies / Daily Life | 8–10s | `red hair night out 🍒 black or red top?` |
+| 12-30 | 樱桃抹胸 + 牛仔裤 beach ootd，海边慢镜 | Outfit / Beauty & Style | 9s | `redhead beach outfit 🍒 jeans or dress tomorrow?` |
+| 12-31 | 日落逆光红发自拍，原声对口型 | Selfies / Lip-sync | 8–12s | `red hair golden hour 🌅 last sunset of the year` |
+| 1-1 | 新年红裙/红发窗边光或夜景，换装反差 0–2s | Outfit / Beauty & Style | 9–12s | `new year same red hair ❤️ red or black?` |
+| 1-2 | 白裙/度假裙海边 or 阳台 OOTD | Outfit / Beauty & Style | 9s | `beach day redhead ootd 🌊 save this look` |
+| 1-3 | 泳装 lipsync 变体（可选爆款测试，冲浪板/墨镜，同 43.8K 景别） | Lip-sync / Selfies | 8–11s | `red hair beach day 🌊 bikini or one piece?` |
+| 1-4 | 互动自拍/趋势舞（非手指舞）让评论选下一期 | Selfies / Daily Life | 8–10s | `red or black for next post? pick 🍒` |
+
+- 标签：`#redhair #redheadgirl` + `#beach / #ootd / #nightout` + `#fyplipsync` 或 `#creatorsearchinsights`；去掉 `#fyp #fypシ #fypシ゚viral` 堆砌。
+- 7 天验收：非爆款中位 408 → ≥800，至少 1 条 ≥2,000；新发视频不再出现 Finger Dance，至少 2 条归到 Outfit 或 Selfies；评论每条 ≥5；粉丝 143 → 250+。
