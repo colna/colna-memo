@@ -439,3 +439,13 @@ Male-DH / ChatRound / RiskEvent 的**非 Kafka 领域代码**是否整包删除�
 - 跨仓：vela `ai.rs` 调 aichat 带 `x-push-token`，两仓需同批发布 + 同值 `AICHAT_GENERATE_TOKEN`（vela 侧见 `10-Projects/vela/cloud-push.md`）。
 - 测试：`./gradlew :cleanTest :test --offline --no-build-cache` 1803 tests 全绿；用 `--rerun-tasks` 会与并行会话冲突（gradle-concurrent-test-xml-write-failure.md）。
 - 维护：`./gradlew shadowJar` 产 `aichat-hindsight-all.jar`；大 jar 上传用分片 rsync + docker cp 替换 `/app/app.jar` 后 commit 镜像。
+
+## 2026-12-29 对齐上游 aichat-v2 架构（拆分组合根 / god class / 收尾 agentkit loop）
+
+- 对照上游 `aichat-v2_main_49f19b1.tar.gz`：
+  - 组合根：`Application.kt` 1376→879 行 + `InfraWiring.kt`；子系统装配搬到 `proactive/ProactiveWiring.kt`、`proactive/chase/ChaseWiring.kt`、`selfie/SelfieShareWiring.kt`、`recovery/RecoveryWiring.kt`；`AgentRuntime` 656→504 + `runtime/AgentRuntimeTelemetry`。
+  - god class 拆：`AIPoliceHook` → +`AIPoliceCandidateSelector`/`AIPoliceSideEffects`；`ConfigHolder` → +`config/FeatureFlagSubParsers.kt`（15 子配置）；`TimCallbackService` → +`inbound/TimPayloadParser`；`ConversationContextHook` → +`hooks/ConversationContextFormatters`。
+  - agentkit：删除 legacy `AgentLoop.kt`/`LoopState.kt`/`AgentKitShadow.kt`；新增 `agentkit/LlmCallSpecFactory`、`safety/MessageSanitizer`；`AgentKitLoopRunner` 唯一引擎（无 recipe → `defaultRecipe`，Fallback → `PROVIDER_ERROR`）；`agentkit` 模块补 `FcRetrySpec`/`providerParts`/`droppedText`/`retryIndex`。
+  - 构建：GAR 仓库仅在 `artifactRegistryMavenSecret` 非空时挂载。`gradle compileKotlin/compileTestKotlin/test` 全绿（1799 tests）。
+  - 风险：legacy loop 直接删（原建议先跑一周 `agentKitLiveEnabled=true`）；flag 已无消费者仅 telemetry。
+- **部署**：gradle shadowJar → 74.7MB jar sha `1f0e3ddf…` → 8 分片 rsync 上传拼接校验 → `docker create/cp/commit` 替换 `/app/app.jar`（旧镜像 tag `prev-20261229-arch`）→ `docker compose up -d --force-recreate aichat`。验证 `/api/health` 200（providers=deepseek-local）、`/api/generate` 无 token 401/带 token 200。改动未 commit（规范模式）。

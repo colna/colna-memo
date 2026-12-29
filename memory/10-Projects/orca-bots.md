@@ -53,3 +53,9 @@ tags: [project, orca, bots, agents, orchestration]
 - 视频工作区收敛：`~/Movies/douyin-video/` 下只有 `original/ pre/ finished/ assets/{characters,scenes}/ SOP/ .tmp/`；pre 子目录只剩 `refs/ prompts/ source/ qa/ out/`（SOP v1.3）。
 - 视频 SOP 已登记角色卡 `hongfa`（`assets/characters/hongfa/`）。
 - 定时/自动化：`GPT 额度兜底切 DeepSeek Flash 极高`、`Prompt 工程 额度恢复检查` 等用 Orca automation。
+
+## 2026-12-29 skill 体系更新
+
+- `video-gen-sop` 升 v2.0（一条龙：开工三问 → douyin-video → frames.py → LLM prompt → `submit_aigc.py` 提交 → 验收 → 后期交给 `video-post`），白模降为附录 A 可选分支；SOP 原文未改，skill 为本轮执行口径。模板 `submit-config.example.json`、`references/prompt-playbook.md`。
+- 新 skill `video-post`（`~/agent/skills/video-post/`）：混原声 / 配乐 ducking / 补帧 / 超分四项独立或组合，`scripts/post.py` 自动 audio→interp→upscale，写 `post-*.json`，`--replay` 校验视频流 md5。已给 7 个视频 Bot（bot-5/6/7/8/9、prompt、scheduler-2）补软链。
+- Prompt 工程历史提示词汇总管到 `~/WORK/video-prompt/`（`index.html` + `来源清单.csv` + `原文/`），项目笔记 `10-Projects/video-prompt.md`；另有 `飞书聊天记录-抖音TikTok视频链接.md`（46 抖音 + 30 TikTok 链接）。
