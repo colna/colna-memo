@@ -23,6 +23,13 @@ tags: [gitlab, ssh, sitin]
 3. HTTPS 克隆需要 PAT（本机无存储凭据），走 SSH 更省事。
 4. 本机 Clash TUN 会把域名解析到 fake-IP `198.18.x.x`，对 gitlab.sitinai.com 的 22 端口 SSH / 443 HTTPS 无影响。
 
+## 2026-11-09 无 PAT 时的临时兜底：HTTPS 匿名 fetch + ff-only（sitin-next feature/pwa）
+
+- 代理 `127.0.0.1:7897` 断开 / SSH 22 超时时，`:443` HTTPS 可达（SSH over 443 也被远端关掉）。
+- 主仓：`git fetch https://gitlab.sitinai.com/frontend/sitin-next.git feature/pwa && git merge --ff-only FETCH_HEAD && git update-ref refs/remotes/origin/feature/pwa HEAD`。
+- 子模块按 tree 里的 SHA 直接 fetch + checkout（不改 remote）：`EXPECTED=$(git ls-tree HEAD <submodule path> | awk '{print $3}')`，再 `git -C <submodule> fetch https://gitlab.sitinai.com/packages/proto.git "$EXPECTED"` 与 `checkout --force "$EXPECTED"`。
+- 未改 remote URL，SSH/代理恢复后继续用原 SSH remote。
+
 ## 2026-12-07 复测：SSH 22 超时，改走 HTTPS
 
 - 现象：`ssh -T git@gitlab.sitinai.com` 与 `nc -vz gitlab.sitinai.com 22` 均 `Operation timed out`；HTTPS（443）正常（302 到登录页）。
