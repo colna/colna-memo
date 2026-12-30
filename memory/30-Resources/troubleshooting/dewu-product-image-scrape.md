@@ -28,3 +28,11 @@ curl -sL -A '<iPhone UA>' "https://fast.dewu.com/router/product/ProductDetail?sp
 素材统一放 `~/Pictures/tt-素材/<类别>/<商品标题去掉品牌前缀>/`
 （macOS「图片」就是 `~/Pictures`，**不是** `~/WORK/图片`）。
 线条/分类：衣服、人脸、饰品等；商品档案（货号、发售价格、面料、品牌故事）可另记。
+
+## 2026-12-30 补充：商品主图按容量分组 + 去重
+
+- `fast.dewu.com/router/product/ProductDetail?...` 会 301 到 `fast.dewu.com/page/productDetail?...`（Remix SSR，707KB），iPhone UA + `curl -sL` 可直接拿完整 HTML。
+- HTML 内嵌 JSON（Remix flight 数据）里找 `"image":{"spuImage"` → `spuImage.images` 是主图，每条带 `propertyValueId`（容量），按 `saleProperties.list` 的 `propertyValueId` 映射 `30ml/50ml/90ml`。
+- `imageAndTextMap.spuShowSpread[0].images` 是商品详情图（含得物通用卖点长图）。
+- 不同容量共用同一张图（如规格/礼盒图）很常见，下载后按 md5 去重即可。
+- 商品档案字段：`detail`（title/logoUrl/authPrice/sellDate）、`skus`（skuId→logoUrl）、`perfumeBaseProperties`（香水分类/留香时长）。
