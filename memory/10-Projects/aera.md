@@ -1,0 +1,24 @@
+---
+title: Aera（TikTok 爆款视频复刻平台）
+date: 2026-12-30
+tags: [project, rust, aera, video-replication, tiktok]
+---
+
+# Aera
+
+- 仓库：`/Users/colna/WORK/aera`（Rust workspace：`aera-core` 流程引擎/模板/运行时/复刻、`aera-media` ffmpeg 封装/时间线、`aera-speech` Whisper + CAMPPlus、`aera-aigc` 多协议模型适配、`aera-fetch` 内容获取/商品/社媒、`aera-server` + `apps/server` bin；pnpm workspace：`apps/console` Umi、`apps/admin` Vite、`apps/web` 占位、`packages/ui` 紫色主题 `#7C3AED` 对齐 Vela）。有 `origin/main`。
+- 起源：从 `ec-op-platform` 复刻「AIGC 流程引擎 / 视频池·商品·内容获取 / 声音与质检」能力，Rust 重写；竞品拆解 `vku1.com`；docs 四件套。
+- 本地运行：`cargo build -p aera-server-bin` → `./target/debug/aera-server`（8080，日志 `/tmp/aera-server.log`）；console `pnpm dev`（5173，日志 `/tmp/aera-console-dev.log`）。**内存态 store：重启即丢任务/视频池记录**（文件仍在 `.aera/objects`、`out/`），见 `30-Resources/troubleshooting/aera-server-gotchas.md`。
+
+## 2026-12-30 进展
+
+- **首版落地**（commit `cd9584c`）：cargo/pnpm 测试通过；Store 内存态、CAMPPlus 需 `--features sherpa`、视频模型需真实渠道。
+- **复刻工作台**（`6b49580`/`c252954`/`a50ddc4`/`3e694ee`/`b26fbfb`/`0c9031b`）：页面改 vku1 式三步（01 选流程 → 02 素材上传（视频/图片拖拽/多选，单类最多 6 张、全任务 7 张）→ 03 复刻信息）+ 右侧配置栏；四流程 schema `pages/tasks/config.ts`；`/api/v1/upload/video` 加 `DefaultBodyLimit::max(120MB)`；`local_upload` 嵌套 key 建父目录 + 拒 `..`；加 `GET /api/v1/objects/{*key}`（Range 206、防穿越）；任务/视频池返回 `video_url`/`cover_url`。
+- **Aera 复刻 V2**（未提交/未重启共享 8080）：
+  - `aera-core/replication.rs`（镜头/事件/生成片/台词约束/`ProductProfile`/`product_visible`/安全镜头边界分段 ≤8 段/接缝锚点）、`prompt_seeds.rs`（商品身份特征抽取+时间状态约束+失败修复指令）、`flow.rs`（`swap_product_profile` 节点）。
+  - `aera-server/runner/reference.rs` 接通 `swap_source`/`face_scan`/`growth_source_analyze`/`face_prepare|trim`/`qc_frames` 到 `aera-media::measure`；`NodeType::Video` 按 `batch_mode` 逐段截源视频、严格模型不静默降级/裁短、四张身份图与源视频真实提交；`assemble` 按小数秒拼接保留音轨；`qc_gate` 校验哈希/时长/事件/锚点/接缝/商品标记，失败禁止入池，`repair_review` revise 按失败事件/接缝定向重跑（最多 1 次）并复用其余段、验哈希；artifacts 记每段 model/job_id/fingerprint/用量/修复次数；runtime 打回清下游旧输出；`aera-media` `remove_segments`/`mux_segment_audio`。测试 69→77 passed。
+  - **真实复跑**（隔离端口 18080/18081，未重启共享）：task_12bb91（香水）→ task_9acc923a 两段 wan-3-0-r2v 生成 17.6s、QC 失败 → repair_review 重跑 1 次仍失败（商品身份/事件节奏/切点）终止于 repair_review，未入池。对照 Popost 4.6.36 原生复刻（`scripts/popost_aigc.py`，12-31 00:07 进一步对照）。
+  - **社媒链接获取**：`aera-fetch/social.rs` 支持 14 个来源（TikTok/抖音/小红书/Instagram/X/YouTube/Threads/LinkedIn/Reddit/Bilibili/微博/Lemon8/快手/微信视频号）；yt-dlp + 公开页 OG/JSON-LD 兜底、域名/公网校验、300MB/5min、不内置凭据；`GET /api/v1/fetch/platforms`、`POST /api/v1/fetch/video`（保留 `/fetch/douyin` 别名）；`pages/fetch` 14 平台列表 + 分享文案提链接 + 视频预览 + 「用此视频去复刻」。YouTube 本机无 cookies 需 `AERA_YTDLP_COOKIES_FILE`。
+  - 商品保真/事件验收增强：QC 必须给出 `before_at/at/after_at` 真实采样和前后状态、`product_visible` 必须 matched；高质量细节帧 + 商品多角度参考一起给 QC；失败按事件/接缝定向重跑并回写重试提示。
+- **A/B 对照**（`out/ab-12bb91/`、`.aera/replications/ab-12bb91/`）：同素材同 target，Aera 白描复核 job `19841559-…` vs 原生 Popost 4.6.36 job `1977219c-…`；Aera 分镜 9/9、动作 10/10；Popost 4/9、6/10；Popost compare 综合 0.503 vs 0.437；两组均未达五官细节全通过；用户确认估算合计 ¥42.72（未查到实扣）。
+- **相关排错**：`opencode-astra-oauth-service-proxy.md`（GPT Astra 403）、`aera-server-gotchas.md`、`video-gen-prompt-obedience-boundary.md`。

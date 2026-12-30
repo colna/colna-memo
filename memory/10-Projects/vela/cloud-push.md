@@ -201,3 +201,8 @@ tags: [project, vela, push, rtmp, ffmpeg, douyin]
 - **小米手机直播伴侣（安卓直播伴侣 40.0.0）用 Vela 音频开播**：手机「Vela 音频」选推流预设 →「按预设开播并播放」；直播伴侣底部「开直播」→ 顶部选 **手游** 标签（不是视频）→ 申请录屏权限（秒过）→「开始手游直播」→ 系统录屏弹窗 SHARE SCREEN；「音画 → 音量调节」把**麦克风音量调到 1**（防外放叠音），内录音量 100，扬声器音量 ~60。验证：`dumpsys media_session` 有 `com.vela.vela_mobile PLAYING`，`dumpsys media.audio_flinger` 出现 livepro `AudioIn_40E` / `AUDIO_SOURCE_REMOTE_SUBMIX`。没声音先查 `dumpsys audio`：`STREAM_MUSIC` 被静音 / streamVolume 0 会导致 REMOTE_SUBMIX 采不到。提示「观众听不见声音」是直播伴侣按麦克风音量 1 判断的启发式，内录 100 不影响。
 - **停推流**：手机 adb 断开时可走服务器 API `POST /v1/push/jobs/<id>/stop`（临时 auth_sessions 插入 10 分钟会话后删除）。
 - **scripts/video-gen-sop & video-post**（见 `orca-bots.md`）：改动涉及 `~/agent/skills/video-gen/scripts/gen_video.py` 加 `kling-4-0-omni-pika` 等，不在 vela 仓。
+
+## 2026-12-30 00:27 console「高级选项」（未部署）
+
+- `apps/console/src/pages/push/index.tsx` 把「按情绪切换音色」「文案风格 + AI 润色」「声音指令 + 快捷声音」折叠进默认收起的「高级选项」面板（应用含这些字段的预设时自动展开）；typecheck/build/vitest 通过。
+- **未部署**：线上 console 仍是 `umi.4f52ea34.js`，且线上已含 12-29 未提交的语音风格/同稿试听（`push` chunk `b3353ed6`、`voices` chunk `95d88348`），本地 `main` 仅 `0bd28f6` 无这些源码；本机缺 `~/.ssh/onia_deploy` 私钥、SSH 22/2222 KEX 阶段被断、无 aliyun CLI → 直接覆盖会回退线上 12-29 功能。部署前先对比线上 `umi.*.js` hash 与本地产物；等用户提供 12-29 源码位置或部署方式。

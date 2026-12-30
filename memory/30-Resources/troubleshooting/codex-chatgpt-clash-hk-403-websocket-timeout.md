@@ -45,3 +45,8 @@ tags: [troubleshooting, codex, clash, chatgpt, orca]
 - **形态 2：rule 模式下所选节点失效被路由到 HK** → `403 ... cf-ray: ...-HKG`；额度正常（primary 49%/secondary 8%/rate_limit_reached_type null），不是额度问题。
   - `一分机场` 组的 `🇺🇸美国ai解锁-0.1倍率` delay Timeout → 切到 `🇺🇸美国ai解锁`（169ms）；`curl -x http://127.0.0.1:7897 https://chatgpt.com/backend-api/codex/models` 返回 401 即出口可达、IP 非 HK。
   - 节点会时不时失效：稳一点用 Clash 的「自动选择」或切回 GLOBAL 美国节点；排查先看 `codex doctor` 的 proxy/出口、再查额度（`~/.codex/...` 状态或错误里的 rate_limit 字段）。
+
+## 2026-12-30 lumosolo DeepSeek (`nacn.presence0.com`) 代理路由故障
+
+- 现象：OpenCode `opencode2 run --model lumosolo_deepseek/deepseek-flash` 报 `provider.transport / ECONNRESET`（模型可发现、不是配置/密钥失效）。`HTTPS_PROXY=http://127.0.0.1:7897` 时 `curl https://nacn.presence0.com/v1/models` TLS 握手 ~5s 失败；`curl --noproxy '*'` 立即 401（可达）。无代理跑 `opencode2 run --standalone --archived` 返回 ok。
+- 修：Clash Verge 订阅 `一分机场` 规则增强文件 `profiles/roQw25BAlR5C.yaml` 加 prepend `DOMAIN,nacn.presence0.com,DIRECT`，GUI「订阅 → 重新激活订阅」生效（运行时 `/rules` 首条该域名 DIRECT）；验证带代理 `opencode2 run --standalone` 返回 ok，`curl -x 7897 nacn.presence0.com/v1/models` 立即 401，`api.openai.com` 仍走代理 401（未改 GPT 路由）。

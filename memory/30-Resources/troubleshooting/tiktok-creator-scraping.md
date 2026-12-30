@@ -36,3 +36,9 @@ tags: troubleshooting, tiktok, scraping, webview, orca-browser, creators
 - 受众 US≥60% 网页端无公开字段（需 TCM/达人广场补）；只能按粉丝数、近 7 天发布数、中位播放、ER 筛。
 - 搜索结果先按关键词组 → 候选主页 → SSR 拿粉丝数过滤区间 → 再抓列表；主页不存在会 10221 提前跳过。
 - 下载无水印视频：`tikwm` API 走代理 7897 拿直链 curl 并行下（21 条 ~54MB；tikwm 无 hdplay 时最高档即原片 576×1024/720×1280）。
+
+## 2026-12-30 趋势调研可用接口（舞蹈/手势舞/氛围视频/音乐）
+
+- 抖音热榜：`https://www.douyin.com/aweme/v1/web/hot/search/list/` **免签可用**（49 条）。但 `www.douyin.com` 网页/无头浏览器/真实 Chrome 全部跳「验证码中间页」（IP/指纹风控）；`iesdouyin.com/web/api/v2/hotsearch/billboard/music/` 是 8 月旧缓存；`challenge/aweme` 忽略 cid；巨量算数 302 到创作者中心登录。→ 抖音拿不到官方 7 天增长榜。
+- TikTok：直连不通，Clash socks5 `127.0.0.1:7897` 约 1/5 成功率，curl 要重试循环；`/api/challenge/detail/?challengeName=` **免签**可拿话题累计播放/视频数；`tokchart.com` 可直连（含 videos/day 与 7-day growth）；Creative Center 旧 `creative_radar_api` 40101、`/creativeCenter/trends` 404；无头 Chrome 首访 `/tag/dance` 可渲染真实视频卡片（多次触发滑块验证）。
+- 12-30 发现：TikTok US 榜被圣诞歌占据（Last Christmas、All I Want… +55~80% 7 日增长）；全球 ULTI AGAD / Baila Morena / Sayangku；`/tag/dance` 高频 ultiagad、bailamorena、xigubu/amapiano、aw yea、2 arms up、zip up my fly、tokyodrift、lalisa。抖音热榜挑战：新年将至舞蹈挑战、做我的猫转场挑战、2027 的发财姿势；音乐：周杰伦《摇滚圣徒》。

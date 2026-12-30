@@ -32,3 +32,10 @@ tags: troubleshooting, video-gen, happywan, prompt, inpaint, hongfa
 3. **写法**：HappyWan 禁止项只留「换脸换发 + 服装/背景/动作不变」，控制 5–6 条、单条只出现 1 次关键词；长度 1500–3000 字足够，别为凑 4000 字灌非约束描写。
 4. **换有原生 negative 的模型**：Wan 3.0 / 可灵 Omni 有 `negativePrompt`，负面词与正文分离，比 HappyWan 适合点名残留。
 5. **一次只改一个变量、单轮只压一个残留**；连续 2 轮回归就停手改清素材，不要再调 prompt。
+
+## 2026-12-30 追加：clean 参考视频 + 干净全身 ref + Wan 原生 negative 仍不够（wan30 r2）
+
+- 按复盘做 A+B+C（A：numpy 颜色/暗墨/高光检测 + 多尺度调和 inpaint 清 281 帧参考视频 → `source/src-1080p30-h264-clean.mp4`（13MB，上传 500 压 crf27 到 4.4MB）；B：从 `card.png` 裁 3 张干净全身参考 `refs/07–09-body-*-clean.png` 上传 OSS；C：Wan prompt 2047 字正向零残留词 + 555 字原生 negative 全含残留/黑衣/漂移词）→ Wan 3.0 r2。
+- 结果：服装全片对（米白钩针比基尼无黑衣）；**纹身（右腰/右胯）、银手链+黑发圈、蓝手环、少量亮片甲仍被画回**——clean 参考视频已干净（`qa/clean-7.0.jpg`）模型仍补出残留。A+B+C 未打破跷跷板。
+- 结论：换脸/局部替换类任务里原片残留（纹身/手环/指甲）会被模型按「原片长相」画回；2 轮不达标就停手改后期/换模型/换思路（如 HappyWan r1 第 4 镜头黑衣后期局部修，或原生负向对照），不要再烧 prompt。
+- 相邻经验（去字幕/原片直换）：同类「模型听不进禁止词」问题见 `video-gen-baked-subtitle-removal.md`。
