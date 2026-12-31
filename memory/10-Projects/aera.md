@@ -46,3 +46,7 @@ tags: [project, rust, aera, video-replication, tiktok]
 ## 2026-12-31 20:26 长片尾点校验
 
 生产 current → releases/20261231-dynamic-clock，前一版 releases/20261231-dynamic-qc。保留全部 3 条线上任务，从 swap_parse 恢复洁面源片的帧时钟校验。2–120 秒动态分段兼容 MP4 末尾不足 1ms 的容器取整，Popost 真实帧数和时长、两端指纹仍校验。
+
+## 2026-12-31 生产样片验证
+
+生产默认流程已输出香水、粉晶键盘、洁面三条静音原片，均停在 `repair_review`。平台分镜/事件抽样：香水 15/15、13/14，键盘 43/43、15/23，洁面 17/17、8/11。键盘有连续操作未完成；洁面有标签和数量跳变，部分动作分混入商品判断。成片和订单证据位于 `out/platform-cases/{perfume,keyboard,cleanser}/`，见 [当日记录](../50-Daily/2026-12-31.md)。
