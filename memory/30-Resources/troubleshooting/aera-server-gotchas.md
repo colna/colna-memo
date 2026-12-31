@@ -66,3 +66,7 @@ tags: troubleshooting, aera, rust, axum, umi, sqlite
 
 - 视频 N 帧只有 N−1 个相邻运动样本，quiet_skips 需读取 i−1 和 i。候选末点是 min(keep, motion.len().saturating_sub(1))；多一帧且视觉要求保留末帧时不能访问 motion[keep]。
 - 旧服务未监管任务的 tokio::spawn，panic 后中间状态未保存，会长时间显示在执行入口。核对 docker logs、原订单回执、完整素材及 SHA，确认后台没有活动任务后恢复原断点，不删除 .popost 订单锁。新版本保存每个节点和逐段回执，worker 中断标失败，核对后可续跑。
+
+## 2027-01-01 单 worker 遇到同步 FFmpeg 导致控制台超时
+
+生产仅一个 Tokio 工作线程时，连续抽帧会让登录和详情请求超过 30 秒无响应。spawn_media_run 先由外层获取 task_limit 许可，再 spawn_blocking 内用当前 Handle.block_on 推进媒体工作流，HTTP 与异步定时器仍由原运行时负责。复现用 TOKIO_WORKER_THREADS=1、本机真实原片与假生成端点，核验执行中 task GET 延迟及节点推进。

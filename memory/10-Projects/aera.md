@@ -66,3 +66,7 @@ tags: [project, rust, aera, video-replication, tiktok]
 ## 2027-01-01 07:16 默认引导和断点恢复
 
 生产 releases/20270101-product-views，上版 20270101-structure-clock。默认流程在已审核视角中选图，区分包装与实物；projection 可将原图可见特写按框与角度写进灰度引导，保留手部和时间，订单回执可查 product_image_indices。修复一帧余量的合成越界，节点级记录任务进度。真实生成中，重启前务必先核对运行任务及完整快照。
+
+## 2027-01-01 07:33 当前线上版本
+
+生产 releases/20270101-paired-camera，拍摄几何按每镜一图三排 SRC/OUT 对照，回传时钟可校验，任务在独立线程按原信号量运行。原 6 条任务保留，两条新的实拍结构引导已同轮提交，不能在运行时切换版本。
