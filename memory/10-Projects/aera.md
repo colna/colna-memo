@@ -62,3 +62,7 @@ tags: [project, rust, aera, video-replication, tiktok]
 ## 2027-01-01 03:06 当前版本
 
 生产 releases/20270101-structure-clock，保留单段重做与商品规则；按实际视频轨而非容器总时长核验脱敏引导，防止首帧偏移造成误报。
+
+## 2027-01-01 07:16 默认引导和断点恢复
+
+生产 releases/20270101-product-views，上版 20270101-structure-clock。默认流程在已审核视角中选图，区分包装与实物；projection 可将原图可见特写按框与角度写进灰度引导，保留手部和时间，订单回执可查 product_image_indices。修复一帧余量的合成越界，节点级记录任务进度。真实生成中，重启前务必先核对运行任务及完整快照。

@@ -61,3 +61,8 @@ tags: troubleshooting, aera, rust, axum, umi, sqlite
 
 - 第五段清理失败的另一个原因：Popost 按 44.067–56 秒生成引导，首帧时间 0.041016，286 帧，视频轨时长 11.916667。服务器 FFmpeg 5.1.9 计入前置空时间，format.duration=11.959；重新编码归零后 format.duration=11.917。macOS 两次均显示 11.916667，光在本机测难以发现。
 - aera-media/guide.rs 使用 ffprobe 独立校验视频轨时长、解码帧数、编码帧数与 24fps，不比较跨封装的 format.duration；按首帧偏移修正轮廓时钟。偏移超过一帧或丢帧仍失败。真实第五段和手部轮廓回放 286→286，服务器从 swap_parse 重做尚未确认的引导。
+
+## 2027-01-01 原始素材只多一帧：合成越界且 running 不结束
+
+- 视频 N 帧只有 N−1 个相邻运动样本，quiet_skips 需读取 i−1 和 i。候选末点是 min(keep, motion.len().saturating_sub(1))；多一帧且视觉要求保留末帧时不能访问 motion[keep]。
+- 旧服务未监管任务的 tokio::spawn，panic 后中间状态未保存，会长时间显示在执行入口。核对 docker logs、原订单回执、完整素材及 SHA，确认后台没有活动任务后恢复原断点，不删除 .popost 订单锁。新版本保存每个节点和逐段回执，worker 中断标失败，核对后可续跑。
