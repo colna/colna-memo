@@ -51,3 +51,8 @@ tags: troubleshooting, aera, rust, axum, umi, sqlite
 - 症状：视频各段生成并合成后，qc_frames 的 FFmpeg select 报 Error while parsing expression / Failed to inject frame into filter network: Cannot allocate memory。生产容器 memory.events 里 oom/oom_kill 都是 0，drawtext 可用。Debian 5.1.9 通过 99 项，101 项及以上平铺的 eq(n,k) 相加失败，macOS 新版可通过。
 - 修法：aera-media/src/timeline.rs 的 frame_selector 每 16 项加括号分组，再把各组相加。相同生产镜像和实片实测，原 240 项平铺失败，分组输出全部 12 张 5×4 联络表。Rust 集成测试同时断言表达式深度和 240 个原始 PTS 完全一致。不要减采样或改计费输入。
 - 运行恢复：UI stage 是当前执行批次入口，失败后应核对 context._flow.next。若 done 已有 video、next 是 qc_frames，先保存完整任务 JSON、成片和订单并核对指纹。版本更新前确认无运行中任务，内存态丢失时通过已授权 restore 恢复原 task id 与对应 input，再由 resume 仅执行未完成的质检。
+
+## Popost 最后一段时序不符：容器尾点四舍五入
+
+- 生产 Debian FFprobe 读同一 MP4 时，format.duration 33.634，视频轨 1009 帧/30 fps=33.633333…，Popost motion-guide 在轨道尾点自动截断，proof.to 与请求的 --to 差 0.667ms。源片及灰度引导 SHA 都正确，仍报“第 6 段动作引导来源或时序不符”。
+- runner/popost.rs 的 guide_end_matches 保持中间边界、起点、素材和引导摘要严格相等。仅允许片尾时间早于容器不足 1ms 且与实测 frames/fps 一致（浮点误差 <1e-8）。验证精确尾帧、错误轨道、伪造时间、错中间切点与无时间；从 swap_parse 续跑只重制引导，没有付费视频单。

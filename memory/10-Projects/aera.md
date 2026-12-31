@@ -42,3 +42,7 @@ tags: [project, rust, aera, video-replication, tiktok]
 ## 2026-12-31 20:14 生产质检兼容修复
 
 生产 current 现为 releases/20261231-dynamic-qc。Debian FFmpeg 5.1 的 select 长表达式需分组，复刻分析实测已覆盖全部 240 帧。香水版从 qc_frames 恢复后验过原成片与订单未变，详见 [排查记录](../30-Resources/troubleshooting/aera-server-gotchas.md)。
+
+## 2026-12-31 20:26 长片尾点校验
+
+生产 current → releases/20261231-dynamic-clock，前一版 releases/20261231-dynamic-qc。保留全部 3 条线上任务，从 swap_parse 恢复洁面源片的帧时钟校验。2–120 秒动态分段兼容 MP4 末尾不足 1ms 的容器取整，Popost 真实帧数和时长、两端指纹仍校验。
