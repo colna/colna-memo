@@ -33,3 +33,8 @@ tags: [project, rust, aera, video-replication, tiktok]
 
 - 已修改并部署当前工作区（未提交）。aigc_popost 默认取原生 Popost 的 describe 和 motion-guide。长片按镜头边界拆为 2–15 秒灰度引导，整片一次请求；生成模型不再直接取彩色原片。人物原图指定五官、发量、刘海、分缝、脸侧和肩前头发。审核暴露引导和外观描述，质检按镜头检查发型、商品和身份。aigc_popost_face 仍只修面部。本轮逐帧局部修发是单片后期，不是云端自动功能。
 - 已部署吉隆坡轻量机 47.250.210.196 /opt/aera 独立 Docker Compose，https://aera.uno/tasks 控制台，/admin/ 内部后台。AERA_PRIVATE=1，仅本组织内使用；现有渠道已授权同步，勿把配置、会话或素材写入 git。未将历史素材搬至公网。重启前务必保存内存态快照。见 [当天工作日志](../50-Daily/2026-12-31.md)。
+
+## 2026-12-31 19:39 默认流程改为动态分段
+
+- 线上与本机均更新为 7 个流程。aigc_popost_segments 是默认，aigc_popost 整片、aigc_swap 传统分段与成片局部换脸独立保留。用户明确要求按内容决定段数。2–120 秒、60 镜、单条灰度引导 2–15 秒，完整动作、独立场景和商品出入镜影响切点。人物照按上传顺序共享，纯商品手部演示可不传；当分镜有脸或头发，缺图会阻止生成。每个片段一笔 Studio 订单，独立回执；生成审核需提交 paid_guide 为本次第一条动作引导 key。静音优先 HappyWan；保留末镜转场由平台自动处理。
+- 生产 /opt/aera/current → releases/20261231-dynamic，上一版 releases/20261231-cast。应用仍用内存保存任务与视频池，重启前先快照并逐条恢复。
