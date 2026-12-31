@@ -22,3 +22,9 @@ tags: [project, rust, aera, video-replication, tiktok]
   - 商品保真/事件验收增强：QC 必须给出 `before_at/at/after_at` 真实采样和前后状态、`product_visible` 必须 matched；高质量细节帧 + 商品多角度参考一起给 QC；失败按事件/接缝定向重跑并回写重试提示。
 - **A/B 对照**（`out/ab-12bb91/`、`.aera/replications/ab-12bb91/`）：同素材同 target，Aera 白描复核 job `19841559-…` vs 原生 Popost 4.6.36 job `1977219c-…`；Aera 分镜 9/9、动作 10/10；Popost 4/9、6/10；Popost compare 综合 0.503 vs 0.437；两组均未达五官细节全通过；用户确认估算合计 ¥42.72（未查到实扣）。
 - **相关排错**：`opencode-astra-oauth-service-proxy.md`（GPT Astra 403）、`aera-server-gotchas.md`、`video-gen-prompt-obedience-boundary.md`。
+
+## 2026-12-31 默认流程及本机服务
+
+- 默认爆款复刻 `aigc_popost`：独立 Popost CLI 4.6.36 测量帧边界、每镜联络表；Aera 对齐标注、审核原图与时长费用、一次整片生成。长于 15 秒的源片按模型可用性选 HappyWan；不适配则停止。保留 `aigc_swap` 和需单独确认的 `aigc_popost_face`。不要自动付费修片。
+- 8080/5173 已切换重启，6 条流程。旧终止任务及 task_46dc61… 已通过 restore 导入。重启前快照和本轮证据在 `.aera/replications/ab-12bb91/one-pass/`，视频与同时间对照在 `out/ab-12bb91/popost-single*`。内存态限制仍在。Aera 尚未 commit/push。
+- 样片的同计划复核：分镜 9/9、动作 9/10、脸部 0/4，商品跨镜头瓶盖不连续。任务自己的 15 区间计划动作 9/11，需保留两个口径，不得据此宣布达标。见 [当日工作日志](../50-Daily/2026-12-31.md)。
