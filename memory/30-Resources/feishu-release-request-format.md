@@ -10,7 +10,7 @@ tags: [飞书, 上线申请, 规范, lark-cli, sitin-next]
 
 ## 发送约定
 
-- **身份**:统一用 **张峥 user**(`lark-cli im +messages-send --as user`)。bot 不在这些群,无法 `--as bot` 代发(会报 `230002 Bot/User can NOT be out of the chat`)。
+- **身份**:自 2026-12-31 起，默认使用已核验的个人飞书 user（`lark-cli --profile personal … --as user`）。发前确认个人账号能访问目标群，且应用已启用 `im:message.send_as_user`；不沿用旧应用的 open_id。
 - **发送方式**:必须用 **`--markdown`**(不是 `--text`),否则加粗不渲染。
 - **流程**:拟好文案 → **先发给用户过目** → 用户说「发」再发。
 - **常用群 chat_id**:
@@ -56,7 +56,7 @@ tags: [飞书, 上线申请, 规范, lark-cli, sitin-next]
 - PR [#471](https://github.com/presence-io/sitin-next/pull/471)(social-proxy 控制台 3 块改:devices 修复 + actions V3 重构 + online-stats 5 项统计修复)上线申请,2026-06-30 14:53 发到「前端」群,文末 @尚斌。
 - PR [#522](https://github.com/presence-io/sitin-next/pull/522)(minerva 反代对非 JSON 上游响应改流式 pipe,修 SocialProxy CSV 导出 502)上线申请,2026-07-03 01:53 发到「前端」群,文末 @尚斌。首次用张峥默认 app `cli_a95cafcf9cb9dcd4` 直发成功(见下「关键应用配置」更正)。
 
-## 关键应用配置(2026-07-03 更正,以此为准)
+## 历史应用配置（2026-07-03 记录，不作为当前默认）
 
 - **直接用张峥的默认 app `cli_a95cafcf9cb9dcd4` 发即可** —— 2026-07-03 实测该 app 已授予 `im:message.send_as_user` scope(`lark-cli auth status` 可见),`lark-cli im +messages-send --as user --markdown` 发上线申请成功(message_id `om_x100b6b4188c19c88c251acf9be9d62b`,发到「前端」群)。**不需要**再切别的 profile。
 - **旧的 unrestricted app `cli_a948f5747e3b9ccc`(profile `colna-unrestricted`)已失效**:该 profile 已从本地 `~/.lark-cli/config.json` 删除,app secret 也不在本地,**无法重建**(`profile add` 需 `--app-secret-stdin`,没 secret)。别再按旧记忆去 `profile use colna-unrestricted`,会报 `profile not found`。本地现存 profile 只有 `cli_a95cafcf9cb9dcd4`(张峥)和 `yufeifan`(郁斐凡)。
@@ -72,10 +72,10 @@ tags: [飞书, 上线申请, 规范, lark-cli, sitin-next]
 ## 发送命令示例
 
 ```bash
-# 无需切 profile,当前 active 就是张峥默认 app;@人用 <at id="ou_xxx"></at>
+# 群 ID 和被 @ 人的 open_id 都用 personal profile 重新核对。
 MSG="$(cat release-msg.md)"
-lark-cli im +messages-send --as user \
-  --chat-id "oc_3aabdcfa9738eec37152a5a65dcca0c5" \
+lark-cli --profile personal im +messages-send --as user \
+  --chat-id "<已确认的目标群 ID>" \
   --markdown "$MSG"
 ```
 
