@@ -28,3 +28,8 @@ tags: [project, rust, aera, video-replication, tiktok]
 - 默认爆款复刻 `aigc_popost`：独立 Popost CLI 4.6.36 测量帧边界、每镜联络表；Aera 对齐标注、审核原图与时长费用、一次整片生成。长于 15 秒的源片按模型可用性选 HappyWan；不适配则停止。保留 `aigc_swap` 和需单独确认的 `aigc_popost_face`。不要自动付费修片。
 - 8080/5173 已切换重启，6 条流程。旧终止任务及 task_46dc61… 已通过 restore 导入。重启前快照和本轮证据在 `.aera/replications/ab-12bb91/one-pass/`，视频与同时间对照在 `out/ab-12bb91/popost-single*`。内存态限制仍在。Aera 尚未 commit/push。
 - 样片的同计划复核：分镜 9/9、动作 9/10、脸部 0/4，商品跨镜头瓶盖不连续。任务自己的 15 区间计划动作 9/11，需保留两个口径，不得据此宣布达标。见 [当日工作日志](../50-Daily/2026-12-31.md)。
+
+## 2026-12-31 更新：灰度引导、脸与发型、aera.uno
+
+- 已修改并部署当前工作区（未提交）。aigc_popost 默认取原生 Popost 的 describe 和 motion-guide。长片按镜头边界拆为 2–15 秒灰度引导，整片一次请求；生成模型不再直接取彩色原片。人物原图指定五官、发量、刘海、分缝、脸侧和肩前头发。审核暴露引导和外观描述，质检按镜头检查发型、商品和身份。aigc_popost_face 仍只修面部。本轮逐帧局部修发是单片后期，不是云端自动功能。
+- 已部署吉隆坡轻量机 47.250.210.196 /opt/aera 独立 Docker Compose，https://aera.uno/tasks 控制台，/admin/ 内部后台。AERA_PRIVATE=1，仅本组织内使用；现有渠道已授权同步，勿把配置、会话或素材写入 git。未将历史素材搬至公网。重启前务必保存内存态快照。见 [当天工作日志](../50-Daily/2026-12-31.md)。
