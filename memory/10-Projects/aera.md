@@ -58,3 +58,7 @@ tags: [project, rust, aera, video-replication, tiktok]
 ## 2027-01-01 02:57 商品适配与单段重做合并
 
 生产已为 releases/20270101-structure-hands（上版 20270101-clips）。确认保留单段重生成及既有页面，5 条任务快照恢复；取源片手部剪影依赖 uv 离线的 MediaPipe/OpenCV，与已有 face_pass 同版本。改编镜头的动作和事件使用影像证据允许的操作替换，避免原片不兼容操作描述回流。审核可提交 source_sha256 和 annotation 的结构化批注，仍走所有校验，不发起未确认的视频订单。
+
+## 2027-01-01 03:06 当前版本
+
+生产 releases/20270101-structure-clock，保留单段重做与商品规则；按实际视频轨而非容器总时长核验脱敏引导，防止首帧偏移造成误报。

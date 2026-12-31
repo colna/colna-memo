@@ -56,3 +56,8 @@ tags: troubleshooting, aera, rust, axum, umi, sqlite
 
 - 生产 Debian FFprobe 读同一 MP4 时，format.duration 33.634，视频轨 1009 帧/30 fps=33.633333…，Popost motion-guide 在轨道尾点自动截断，proof.to 与请求的 --to 差 0.667ms。源片及灰度引导 SHA 都正确，仍报“第 6 段动作引导来源或时序不符”。
 - runner/popost.rs 的 guide_end_matches 保持中间边界、起点、素材和引导摘要严格相等。仅允许片尾时间早于容器不足 1ms 且与实测 frames/fps 一致（浮点误差 <1e-8）。验证精确尾帧、错误轨道、伪造时间、错中间切点与无时间；从 swap_parse 续跑只重制引导，没有付费视频单。
+
+## 2027-01-01 引导首帧偏移与 FFmpeg 5.1 容器时长
+
+- 第五段清理失败的另一个原因：Popost 按 44.067–56 秒生成引导，首帧时间 0.041016，286 帧，视频轨时长 11.916667。服务器 FFmpeg 5.1.9 计入前置空时间，format.duration=11.959；重新编码归零后 format.duration=11.917。macOS 两次均显示 11.916667，光在本机测难以发现。
+- aera-media/guide.rs 使用 ffprobe 独立校验视频轨时长、解码帧数、编码帧数与 24fps，不比较跨封装的 format.duration；按首帧偏移修正轮廓时钟。偏移超过一帧或丢帧仍失败。真实第五段和手部轮廓回放 286→286，服务器从 swap_parse 重做尚未确认的引导。
