@@ -206,3 +206,11 @@ tags: [project, vela, push, rtmp, ffmpeg, douyin]
 
 - `apps/console/src/pages/push/index.tsx` 把「按情绪切换音色」「文案风格 + AI 润色」「声音指令 + 快捷声音」折叠进默认收起的「高级选项」面板（应用含这些字段的预设时自动展开）；typecheck/build/vitest 通过。
 - **未部署**：线上 console 仍是 `umi.4f52ea34.js`，且线上已含 12-29 未提交的语音风格/同稿试听（`push` chunk `b3353ed6`、`voices` chunk `95d88348`），本地 `main` 仅 `0bd28f6` 无这些源码；本机缺 `~/.ssh/onia_deploy` 私钥、SSH 22/2222 KEX 阶段被断、无 aliyun CLI → 直接覆盖会回退线上 12-29 功能。部署前先对比线上 `umi.*.js` hash 与本地产物；等用户提供 12-29 源码位置或部署方式。
+
+## 2026-12-31 16:45 迁移到阿里云杭州 ECS `vela-server-2`
+
+- 新机：`i-bp1j6mekvi6creqigiss` / `120.26.129.151`，杭州，`ecs.e-c1m2.large` 2C4G，Ubuntu 24.04，40G ESSD Entry，公网 10Mbps 按使用流量，包年包月到 2027-01-31。登录：`ssh -i ~/.ssh/onia_deploy root@120.26.129.151`（22 端口，已加 onia_deploy 公钥）。
+- 迁移方式：旧机（47.250.210.196，吉隆坡轻量）`/opt/vela` 整包 + 4 个 docker 镜像 + `onia_caddy_data` 卷 + `pg_dump` 导入；新机装 docker.io + docker-compose-v2 后 `docker compose up -d`。数据行数核对一致。
+- 域名：onia.asia / vela.makeup 共 9 条 A 记录已改到 120.26.129.151（TTL 600），Caddy 复用原证书。
+- 验证：`https://onia.asia/healthz` ok（live_adapter=douyin, tts_adapter=qwen）；console.vela.makeup / admin.vela.makeup / vela.makeup / api.* 全 200；aichat `/api/generate` 正常（dashscope 直连，不再用 Mac Clash 反向隧道）。
+- 旧机仍运行作回滚；确认无误后停旧机并停掉 Mac launchd `com.vela.llm-tunnel`。
