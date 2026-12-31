@@ -38,3 +38,7 @@ tags: [project, rust, aera, video-replication, tiktok]
 
 - 线上与本机均更新为 7 个流程。aigc_popost_segments 是默认，aigc_popost 整片、aigc_swap 传统分段与成片局部换脸独立保留。用户明确要求按内容决定段数。2–120 秒、60 镜、单条灰度引导 2–15 秒，完整动作、独立场景和商品出入镜影响切点。人物照按上传顺序共享，纯商品手部演示可不传；当分镜有脸或头发，缺图会阻止生成。每个片段一笔 Studio 订单，独立回执；生成审核需提交 paid_guide 为本次第一条动作引导 key。静音优先 HappyWan；保留末镜转场由平台自动处理。
 - 生产 /opt/aera/current → releases/20261231-dynamic，上一版 releases/20261231-cast。应用仍用内存保存任务与视频池，重启前先快照并逐条恢复。
+
+## 2026-12-31 20:14 生产质检兼容修复
+
+生产 current 现为 releases/20261231-dynamic-qc。Debian FFmpeg 5.1 的 select 长表达式需分组，复刻分析实测已覆盖全部 240 帧。香水版从 qc_frames 恢复后验过原成片与订单未变，详见 [排查记录](../30-Resources/troubleshooting/aera-server-gotchas.md)。
