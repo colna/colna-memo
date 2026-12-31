@@ -214,3 +214,5 @@ tags: [project, vela, push, rtmp, ffmpeg, douyin]
 - 域名：onia.asia / vela.makeup 共 9 条 A 记录已改到 120.26.129.151（TTL 600），Caddy 复用原证书。
 - 验证：`https://onia.asia/healthz` ok（live_adapter=douyin, tts_adapter=qwen）；console.vela.makeup / admin.vela.makeup / vela.makeup / api.* 全 200；aichat `/api/generate` 正常（dashscope 直连，不再用 Mac Clash 反向隧道）。
 - 旧机仍运行作回滚；确认无误后停旧机并停掉 Mac launchd `com.vela.llm-tunnel`。
+
+- 2026-12-31 16:55 旧机 47.250.210.196 已停用：`docker compose down`（卷保留）、disable vela-forward-proxy / vela-proxy-health；旧机释放给其他应用。新机继续承载 Vela。
