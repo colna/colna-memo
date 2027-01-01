@@ -110,3 +110,7 @@ current 为 releases/20270101-auto-10（78fd12775860158b），上一版 auto-9�
 ## 2027-01-01 15:51 auto-11 发布
 
 current 为 releases/20270101-auto-11（16e56b70e3f25990），上一版 auto-10。对逐帧读取的短片动作，源片可选 peak_at 恰等于排他终点时保留整个时间窗口、删除无效源提示；OUT 质检仍要求视觉实际读回峰值。初标与复核共享原生首帧时钟。无实际可验证 grip 的手持整件不贴商品照片。平台香水 task_155d6d15c14042e59b978a74e1ae6df4 / 同输入复测 task_64d44c53de3e42aba8d891dea622abf7，洁面 task_f781e3eece9b4f5fbdeb2430ca71573a，键盘 task_f9c96da2ca884b498c93c1cbde09d070。
+
+## 2027-01-01 17:22 auto-12
+
+生产 releases/20270101-auto-12（2681ffe13490143f，前版 auto-11）根据本镜 setting 编排场景。香水 task_f5f2b7490f4e41a29073c727edfa9019，洁面 task_b51320acd7ce469cb553da6adb0d732a，键盘 task_b42a38f485ef4b17a62b3893683a9745 均未付费。需隔离事件复核、修正承托状态与件数减少时的适配。
