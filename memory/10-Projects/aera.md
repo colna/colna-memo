@@ -122,3 +122,7 @@ current 为 releases/20270101-auto-11（16e56b70e3f25990），上一版 auto-10�
 ## 2027-01-01 18:31 auto-14
 
 生产 releases/20270101-auto-14（edf8cb07625ad697，前版 auto-13）。平台任务香水 task_db3a800187a5436ebdf40e9da2276730，独立复测 task_43f5dcbf6a7740e38a6be0ba470ffe2d，洁面 task_a0aa3c26d49747e983d115039214ae29，键盘 task_ff3dcd8dd4844645be624c85e2a4fd59。只有香水复测已确认付费。
+
+## 2027-01-01 18:50 auto-15
+
+当前 releases/20270101-auto-15（0340485b047a7750）。211 测试及 lint、类型、构建通过。香水 task_647f4fa032274cfcb52adac437826c51、SK-II task_007d0800af1445cd989364e868b26454、雷蛇 task_2a59c3cb5dcb44dba142c79c11613ffe。观察：短镜头跨镜取帧已在香水第 3 镜实证解决；动作峰值仍未复用首帧精度规则，复读镜头选择范围未完全覆盖承托校验。
