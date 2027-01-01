@@ -135,3 +135,7 @@ current 为 releases/20270101-auto-11（16e56b70e3f25990），上一版 auto-10�
 ## 2027-01-01 23:40 auto-21 已部署，回归暂停
 
 - 最新发布 `releases/20270101-auto-21`，保留换脸直出，支撑复核复用原片连续帧，缺失视角的非人物展示允许一次安全的单件动作重排。恢复 78 条任务和 98 份视频回执。用户要求停回归，仅部署，本轮无新增订单。见[当日记录](../50-Daily/2027-01-01.md)。
+
+## 2027-01-02 00:35 七阶段复刻本地完成
+
+默认 aigc_popost_segments 增加 source_story、action_script、product_keyframes。商品部件操作要求接触位置及有证据的前提、手势和结果。第一次白描审核通过须携带 confirmed_script + keyframe_count，按出镜镜头各 1 张；生成后独立核验，灰度引导保留原图比例并按核验位置调整重排镜头；第二次视频审核仍用 confirmed_product + paid_guide。R2V 附图不保证硬锁时间，最终仍核对原图和真实 OUT。已用本地模型替身、Popost/FFmpeg 和 Chrome 验证；线上仍是 auto-21，未部署或恢复实单回归。
