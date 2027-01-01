@@ -86,3 +86,7 @@ current 为 releases/20270101-smart-parallel，上一版 20270101-grip-legends�
 ## 2027-01-01 13:07 独立拟定源片与目标实物
 
 生产 current 指向 releases/20270101-auto-3，上一版 20270101-auto-2。默认分镜先只看源片再按镜号匹配实物，step-swap_shotlist-output_observation 可查原观察；实物匹配和四项独立质检共享 2 个并发许可。生产回归香水 task_4224427aebf34b978e0a380ca6d6b73b、洁面 task_3a61e6418e77409c837357b8e6526bf7、键盘 task_d5645ceb83cd44af9c5c20e2eafc5334，均使用原素材，无历史批注。
+
+## 2027-01-01 13:17 通用动作与遮挡修正上线
+
+生产 releases/20270101-auto-4，上一版 auto-3。保留 16 任务及 54 条订单记录，162 Rust、12 Vitest、9 Python、lint/type-check、Docker 构建和站点校验通过。引导仅在可验证的情况下投影目标实物，动态人像遮挡和接取动作优先原生灰度轨迹，继续校验实物图和部件；一个镜头内的不同事件不再统一改成同一展示动作。回归任务：香水 task_a1dfe4938d024cc9ab297786bfde36cc、洁面 task_f3ebc03d45704b4aa1809a500b63bb78、键盘 task_bdac8c88f3854e7c899bda60d12e7f2d。
