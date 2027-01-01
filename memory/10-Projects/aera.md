@@ -90,3 +90,7 @@ current 为 releases/20270101-smart-parallel，上一版 20270101-grip-legends�
 ## 2027-01-01 13:17 通用动作与遮挡修正上线
 
 生产 releases/20270101-auto-4，上一版 auto-3。保留 16 任务及 54 条订单记录，162 Rust、12 Vitest、9 Python、lint/type-check、Docker 构建和站点校验通过。引导仅在可验证的情况下投影目标实物，动态人像遮挡和接取动作优先原生灰度轨迹，继续校验实物图和部件；一个镜头内的不同事件不再统一改成同一展示动作。回归任务：香水 task_a1dfe4938d024cc9ab297786bfde36cc、洁面 task_f3ebc03d45704b4aa1809a500b63bb78、键盘 task_bdac8c88f3854e7c899bda60d12e7f2d。
+
+## 2027-01-01 13:29 auto-5 版本及回归
+
+生产 current 为 releases/20270101-auto-5（bd8ac1ae48cc2403），上一版 auto-4。香水 task_191b30058fc04bf0a1c68ceb8f404a85 已确认无修改原始生成；同版洁面 task_47ac1130bd5e48db8a5680c96bc80114、键盘 task_77e5910a20fa4358ab5fe2cfc53c9247。任务数超过 20，今后发布快照必须分页取全，临时发布脚本已改一次最多 100 条且校验 total。
