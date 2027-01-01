@@ -74,3 +74,7 @@ tags: [project, rust, aera, video-replication, tiktok]
 ## 2027-01-01 09:33 生产手持校验及细节图
 
 发布版本 releases/20270101-grip-legends，上版 20270101-paired-camera，保留全部 6 个旧任务。默认方案 projection.grip 绑定商品上的手持接触点，额外检查 support、occlusion，detail_of 指回整件商品原图，legends/readback 顺序和原文不符时拦截；不对成片补字或覆盖。正在运行 guard-v3 两个生产任务，不能动 paid.lock 或重启服务。
+
+## 2027-01-01 11:55 智能并行生产上线
+
+current 为 releases/20270101-smart-parallel，上一版 20270101-grip-legends。生产 Compose 默认 2 条任务同时推进、全站 3 个在途生成名额，分别由 AERA_MAX_RUNNING_TASKS 和 AERA_MAX_VIDEO_JOBS 控制；高负载本地媒体处理另限 1 个。AERA_MAX_VIDEO_COST_CENTS 可选，限制智能分段单次确认的预估视频费（分），默认不设数值上限。依赖按上一段的实际场景参考窗口判断，失败时暂停同批新单并继续收集已付订单。旧站点和八个任务均已恢复。回滚先核对队列空闲和最新任务快照，上一版 Compose 备份在本次发布目录的 compose.before.yml。
