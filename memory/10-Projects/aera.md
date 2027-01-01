@@ -70,3 +70,7 @@ tags: [project, rust, aera, video-replication, tiktok]
 ## 2027-01-01 07:33 当前线上版本
 
 生产 releases/20270101-paired-camera，拍摄几何按每镜一图三排 SRC/OUT 对照，回传时钟可校验，任务在独立线程按原信号量运行。原 6 条任务保留，两条新的实拍结构引导已同轮提交，不能在运行时切换版本。
+
+## 2027-01-01 09:33 生产手持校验及细节图
+
+发布版本 releases/20270101-grip-legends，上版 20270101-paired-camera，保留全部 6 个旧任务。默认方案 projection.grip 绑定商品上的手持接触点，额外检查 support、occlusion，detail_of 指回整件商品原图，legends/readback 顺序和原文不符时拦截；不对成片补字或覆盖。正在运行 guard-v3 两个生产任务，不能动 paid.lock 或重启服务。
