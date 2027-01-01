@@ -78,3 +78,7 @@ tags: [project, rust, aera, video-replication, tiktok]
 ## 2027-01-01 11:55 智能并行生产上线
 
 current 为 releases/20270101-smart-parallel，上一版 20270101-grip-legends。生产 Compose 默认 2 条任务同时推进、全站 3 个在途生成名额，分别由 AERA_MAX_RUNNING_TASKS 和 AERA_MAX_VIDEO_JOBS 控制；高负载本地媒体处理另限 1 个。AERA_MAX_VIDEO_COST_CENTS 可选，限制智能分段单次确认的预估视频费（分），默认不设数值上限。依赖按上一段的实际场景参考窗口判断，失败时暂停同批新单并继续收集已付订单。旧站点和八个任务均已恢复。回滚先核对队列空闲和最新任务快照，上一版 Compose 备份在本次发布目录的 compose.before.yml。
+
+## 2027-01-01 12:54 平台默认流程与香水回归约定
+
+用户要求全程使用 Aera 真实平台流程验证平台通用生成效率与正确率，不能靠单片修补。每次升级后必回归香水 task_0b4692ccbb5e40688c7e912b9c1914af 的原片、6 张人物图及 1 张商品图；仅复用原始输入，不携带 review_note 或覆盖旧任务。管理后台“智能分段 · 首轮表现”统计来自 /api/v1/admin/overview.replication，首轮包含模型请求和平台处理时间，不含人工审批及任务入队等待；已人工介入的历史 8 任务不计为自动成功。首轮结果以 artifacts.first_run 为准，后续重做不能覆盖。
