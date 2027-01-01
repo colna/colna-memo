@@ -126,3 +126,8 @@ current 为 releases/20270101-auto-11（16e56b70e3f25990），上一版 auto-10�
 ## 2027-01-01 18:50 auto-15
 
 当前 releases/20270101-auto-15（0340485b047a7750）。211 测试及 lint、类型、构建通过。香水 task_647f4fa032274cfcb52adac437826c51、SK-II task_007d0800af1445cd989364e868b26454、雷蛇 task_2a59c3cb5dcb44dba142c79c11613ffe。观察：短镜头跨镜取帧已在香水第 3 镜实证解决；动作峰值仍未复用首帧精度规则，复读镜头选择范围未完全覆盖承托校验。
+
+## 2027-01-01 23:20 视频换脸改为模型成片直出
+
+- `aigc_popost_face` 的 `video` 节点由 `face_pass_compose` 改为 `face_pass_finalize`：直接采用 Wan 3.0 donor 成片，保留模型输出帧率/画幅，铺回底片原声（`apad` 防短音轨截视频）。QC 改为核对目标人物五官/发型并检查动作、镜头、服装、商品、手部、场景和声音保留；`coverage.mode=donor`，时长按计划校验。`scripts/face_pass.py` 同步修复孤立双脸误检。
+- 生产已发布 `releases/20270101-face-donor`（前版 auto-20），75 条任务已恢复，容器 `/app/scripts/face_pass.py` 已更新；无付费调用。
