@@ -32,3 +32,8 @@ tags: project, vela, product, live-assist, tts, voice-clone, architecture, mvp
 - **AI**：`apps/script-agent`（Node 22）接 DeepSeek，server 代理 `/v1/ai/{generate,rewrite,reply,status}`；控制台支持 AI 生成/改写话术、助播 AI 回复入队。DeepSeek key 只在本机 `.env`（gitignored）。
 - **VoiceStudio clone**：`POST /api/profiles`（兼容 `/profiles`）multipart → 写 `provider_voice_id`；`/ws/tts` 按上游源码对齐为 JSON `{text,voice,speed}` → PCM16 mono 24k → `done`/`error`。已有 mock HTTP 单测；**真实实例未联调**。
 - 验证追加：AI 真实调用、控制台 AI 生成/采用/AI 回复、`cargo test` 7 项、e2e AI 分支均通过。
+
+## 2027-01-01 Google 登录及参考音频上传
+
+- 杭州部署为 Google OAuth 增加可选代理 `VELA_GOOGLE_PROXY`（`021e21c`），已验证请求能到 Google，尚无真人授权结果。
+- 控制台已发布 5 分钟、100 MB 上传限制；超过 60 秒或 10 MB 自动转单声道 WAV，最多保留 60 秒。口播风格分析仍只取前 20 秒。上传改动尚未提交。见[当日记录](../../50-Daily/2027-01-01.md)及[排错笔记](../../30-Resources/troubleshooting/vela-cloud-requests.md)。

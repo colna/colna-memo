@@ -131,3 +131,7 @@ current 为 releases/20270101-auto-11（16e56b70e3f25990），上一版 auto-10�
 
 - `aigc_popost_face` 的 `video` 节点由 `face_pass_compose` 改为 `face_pass_finalize`：直接采用 Wan 3.0 donor 成片，保留模型输出帧率/画幅，铺回底片原声（`apad` 防短音轨截视频）。QC 改为核对目标人物五官/发型并检查动作、镜头、服装、商品、手部、场景和声音保留；`coverage.mode=donor`，时长按计划校验。`scripts/face_pass.py` 同步修复孤立双脸误检。
 - 生产已发布 `releases/20270101-face-donor`（前版 auto-20），75 条任务已恢复，容器 `/app/scripts/face_pass.py` 已更新；无付费调用。
+
+## 2027-01-01 23:40 auto-21 已部署，回归暂停
+
+- 最新发布 `releases/20270101-auto-21`，保留换脸直出，支撑复核复用原片连续帧，缺失视角的非人物展示允许一次安全的单件动作重排。恢复 78 条任务和 98 份视频回执。用户要求停回归，仅部署，本轮无新增订单。见[当日记录](../50-Daily/2027-01-01.md)。
