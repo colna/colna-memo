@@ -118,3 +118,7 @@ current 为 releases/20270101-auto-11（16e56b70e3f25990），上一版 auto-10�
 ## 2027-01-01 17:53 auto-13
 
 生产 releases/20270101-auto-13（64f624703165f2f9，前版 auto-12）。按 ID 重读事件时间证据和承托，保留 initial_observation、timing_evidence 和 motion_evidence；原片计件和商品适配独立核对，增加 retained_support、ProductView.legends。香水 task_fc4bd0194dd54bdc83ca6e19d811feba，洁面 task_35b40684565b4f64baf8cf3f0e6ae42c，键盘 task_69bc3da697a14543add32110e5ff5e2e。
+
+## 2027-01-01 18:31 auto-14
+
+生产 releases/20270101-auto-14（edf8cb07625ad697，前版 auto-13）。平台任务香水 task_db3a800187a5436ebdf40e9da2276730，独立复测 task_43f5dcbf6a7740e38a6be0ba470ffe2d，洁面 task_a0aa3c26d49747e983d115039214ae29，键盘 task_ff3dcd8dd4844645be624c85e2a4fd59。只有香水复测已确认付费。
