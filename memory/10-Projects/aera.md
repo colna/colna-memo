@@ -94,3 +94,7 @@ current 为 releases/20270101-smart-parallel，上一版 20270101-grip-legends�
 ## 2027-01-01 13:29 auto-5 版本及回归
 
 生产 current 为 releases/20270101-auto-5（bd8ac1ae48cc2403），上一版 auto-4。香水 task_191b30058fc04bf0a1c68ceb8f404a85 已确认无修改原始生成；同版洁面 task_47ac1130bd5e48db8a5680c96bc80114、键盘 task_77e5910a20fa4358ab5fe2cfc53c9247。任务数超过 20，今后发布快照必须分页取全，临时发布脚本已改一次最多 100 条且校验 total。
+
+## 2027-01-01 14:11 智能分段 auto-7
+
+current 为 releases/20270101-auto-7（4fbd48e178706251），上版 auto-6。公开站点、鉴权、25 个旧任务和管理端首轮统计已验证。支持首轮标注阶段短暂错误、缺漏镜号的定向复核，接触关系保留，连续两个审核关直接切换，不排入视频队列。全新默认任务香水 task_dcb6aecf226c4044879b313e30c0791d、洁面 task_46c6a370ba39416d9de6c083f1f10a5f、键盘 task_fda7d54e38104118846defa027638083。
