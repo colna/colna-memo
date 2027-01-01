@@ -114,3 +114,7 @@ current 为 releases/20270101-auto-11（16e56b70e3f25990），上一版 auto-10�
 ## 2027-01-01 17:22 auto-12
 
 生产 releases/20270101-auto-12（2681ffe13490143f，前版 auto-11）根据本镜 setting 编排场景。香水 task_f5f2b7490f4e41a29073c727edfa9019，洁面 task_b51320acd7ce469cb553da6adb0d732a，键盘 task_b42a38f485ef4b17a62b3893683a9745 均未付费。需隔离事件复核、修正承托状态与件数减少时的适配。
+
+## 2027-01-01 17:53 auto-13
+
+生产 releases/20270101-auto-13（64f624703165f2f9，前版 auto-12）。按 ID 重读事件时间证据和承托，保留 initial_observation、timing_evidence 和 motion_evidence；原片计件和商品适配独立核对，增加 retained_support、ProductView.legends。香水 task_fc4bd0194dd54bdc83ca6e19d811feba，洁面 task_35b40684565b4f64baf8cf3f0e6ae42c，键盘 task_69bc3da697a14543add32110e5ff5e2e。
