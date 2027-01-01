@@ -82,3 +82,7 @@ current 为 releases/20270101-smart-parallel，上一版 20270101-grip-legends�
 ## 2027-01-01 12:54 平台默认流程与香水回归约定
 
 用户要求全程使用 Aera 真实平台流程验证平台通用生成效率与正确率，不能靠单片修补。每次升级后必回归香水 task_0b4692ccbb5e40688c7e912b9c1914af 的原片、6 张人物图及 1 张商品图；仅复用原始输入，不携带 review_note 或覆盖旧任务。管理后台“智能分段 · 首轮表现”统计来自 /api/v1/admin/overview.replication，首轮包含模型请求和平台处理时间，不含人工审批及任务入队等待；已人工介入的历史 8 任务不计为自动成功。首轮结果以 artifacts.first_run 为准，后续重做不能覆盖。
+
+## 2027-01-01 13:07 独立拟定源片与目标实物
+
+生产 current 指向 releases/20270101-auto-3，上一版 20270101-auto-2。默认分镜先只看源片再按镜号匹配实物，step-swap_shotlist-output_observation 可查原观察；实物匹配和四项独立质检共享 2 个并发许可。生产回归香水 task_4224427aebf34b978e0a380ca6d6b73b、洁面 task_3a61e6418e77409c837357b8e6526bf7、键盘 task_d5645ceb83cd44af9c5c20e2eafc5334，均使用原素材，无历史批注。
