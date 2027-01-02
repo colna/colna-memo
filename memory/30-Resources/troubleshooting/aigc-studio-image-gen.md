@@ -148,3 +148,7 @@ curl -F "file=@xxx.mp4;type=video/mp4" \
 - **`aigc_session` 过期刷新**：JWT 7 天有效；过期 401 后可从 Chrome `Login Data` 解密密码 → headless Chrome 走 `/login` 表单登录拿新 cookie 写回 `~/.aigc_studio_creds`（Chrome Default/Cookies 里的旧值是过期同值，别直接用）。
 - **上游 guardrail**：prompt 含 `sheer lace / see-through / side-boob` 等词会被 400（nudity/sexuality）拒 → 改写为「缎面 + 蕾丝滚边 + 深 V」。
 - **`gpt-image-2.6` 四通道**（UI 设计师 Bot 用）：crun.ai `CreateTask`（`openai/gpt-image-2-6`，参考图走 upload-url 预签名 PUT）→ yundu `/images/generations|edits` → elonai `/images/generations`（edits 不稳）→ image2-gen `gen_image.py --provider api --model gpt-image-2.6`（muskapi 偶发 502 可重试 sunburst）。crun.ai 用 Python urllib 默认 UA 会被 Cloudflare 403 error 1010，需带浏览器 UA。
+
+## 2027-01-02 AIGC Studio 多图与渠道核对
+
+线上 /create 返回的 image specs：gpt-image-2.5-sunburst、flare、gpt-image-2-all 与 gpt-image-2 共用 max=16 的 refImages 约束。当前未列 gpt-image-2.6。旧 CLI 单图限制和本地 feature/aigc-dev 四图限制均与线上版本不同。使用 AIGC Studio /api/uploads 按原图顺序上传并将 URL 列表置于 /api/generations 的 input.images，生成任务按 id 回收。Crun 另有独立账户余额，可只读查询 /api/v1/client/account/balance、/account/usage 并用 /job/estimate-credits 估价，别用重复生图探活。
