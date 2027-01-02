@@ -139,3 +139,7 @@ current 为 releases/20270101-auto-11（16e56b70e3f25990），上一版 auto-10�
 ## 2027-01-02 00:35 七阶段复刻本地完成
 
 默认 aigc_popost_segments 增加 source_story、action_script、product_keyframes。商品部件操作要求接触位置及有证据的前提、手势和结果。第一次白描审核通过须携带 confirmed_script + keyframe_count，按出镜镜头各 1 张；生成后独立核验，灰度引导保留原图比例并按核验位置调整重排镜头；第二次视频审核仍用 confirmed_product + paid_guide。R2V 附图不保证硬锁时间，最终仍核对原图和真实 OUT。已用本地模型替身、Popost/FFmpeg 和 Chrome 验证；线上仍是 auto-21，未部署或恢复实单回归。
+
+## 2027-01-02 22:26 profile-marks 单独上线
+
+现网 releases/20270102-profile-marks（前版 20270101-auto-21）仅包含商品视图 marks 字符串数组兼容及提示字段澄清。原有任务、回执、站点及流程保持。发布 Linux SHA 02c51c19c51c111e378e494ee589016a6a70548a75d458789ac5cda5022796af；隔离构建目录 aera-profile-jb9c6rrr/hotfix，服务器任务备份 /opt/aera/backups/20270102-profile-marks。七阶段仍仅本地。task_4276ebf0623e4c208c6425a9a75e9999 已续跑到分镜审核，解析通过，第 43 镜操作映射待核实。详见 [当天工作日志](../50-Daily/2027-01-02.md)。
