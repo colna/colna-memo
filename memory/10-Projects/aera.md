@@ -143,3 +143,7 @@ current 为 releases/20270101-auto-11（16e56b70e3f25990），上一版 auto-10�
 ## 2027-01-02 22:26 profile-marks 单独上线
 
 现网 releases/20270102-profile-marks（前版 20270101-auto-21）仅包含商品视图 marks 字符串数组兼容及提示字段澄清。原有任务、回执、站点及流程保持。发布 Linux SHA 02c51c19c51c111e378e494ee589016a6a70548a75d458789ac5cda5022796af；隔离构建目录 aera-profile-jb9c6rrr/hotfix，服务器任务备份 /opt/aera/backups/20270102-profile-marks。七阶段仍仅本地。task_4276ebf0623e4c208c6425a9a75e9999 已续跑到分镜审核，解析通过，第 43 镜操作映射待核实。详见 [当天工作日志](../50-Daily/2027-01-02.md)。
+
+## 2027-01-02 23:16 分镜审核证据与复核记录
+
+后端及控制台发布到 `releases/20270102-relabel-review`（接替 profile-marks，保留 22:51 的控制台改动）。Linux SHA 96be5674b505a80dcff647d029d6ca062aacaeed8cf0e0cf932393372f3c4528；隔离目录 aera-relabel-ejrdrh_l/{backend,frontend}。`/opt/aera/backups/20270102-relabel-review` 是发布时的 79 条任务备份，此后已有新的人工打回，不可直接覆盖运行中的任务。仍是原分段流程。`popost_relabel` 仅允许 revise/kill，普通文字批注返回 swap_shotlist，完整重标并校验；分镜校验通过后进入 whiteboard_review，视频另需 requirement_review 确认。切换预览镜号不会限制处理范围。用户要求具体任务只通过平台正式审核，不代为决策、打回、续跑或付费。详见 [当天工作日志](../50-Daily/2027-01-02.md)。
